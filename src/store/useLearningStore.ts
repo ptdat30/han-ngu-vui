@@ -2,9 +2,12 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { GameModeId, TopicId } from '../types/chinese';
 
+export type ThemeId = 'kitty' | 'kuromi';
+
 interface LearningState {
   activeMode: GameModeId;
   selectedTopic: TopicId | 'all';
+  theme: ThemeId;
   xp: number;
   streak: number;
   bestQuizScore: number;
@@ -14,6 +17,8 @@ interface LearningState {
 
   setActiveMode: (mode: GameModeId) => void;
   setSelectedTopic: (topic: TopicId | 'all') => void;
+  setTheme: (theme: ThemeId) => void;
+  toggleTheme: () => void;
   addXp: (amount: number) => void;
   toggleMastered: (wordId: string) => void;
   markMastered: (wordId: string) => void;
@@ -28,6 +33,7 @@ export const useLearningStore = create<LearningState>()(
     (set) => ({
       activeMode: 'dashboard',
       selectedTopic: 'all',
+      theme: 'kitty',
       xp: 0,
       streak: 1,
       bestQuizScore: 0,
@@ -37,6 +43,11 @@ export const useLearningStore = create<LearningState>()(
 
       setActiveMode: (mode) => set({ activeMode: mode }),
       setSelectedTopic: (topic) => set({ selectedTopic: topic }),
+      setTheme: (theme) => set({ theme }),
+      toggleTheme: () =>
+        set((state) => ({
+          theme: state.theme === 'kitty' ? 'kuromi' : 'kitty',
+        })),
       addXp: (amount) =>
         set((state) => ({
           xp: state.xp + Math.max(0, amount),

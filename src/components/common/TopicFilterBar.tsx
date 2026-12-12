@@ -1,3 +1,4 @@
+import { motion } from 'framer-motion';
 import { TOPICS } from '../../data/vocabulary';
 import { useLearningStore } from '../../store/useLearningStore';
 import type { TopicId } from '../../types/chinese';
@@ -21,49 +22,52 @@ export function TopicFilterBar({ onTopicChange }: TopicFilterBarProps) {
   };
 
   return (
-    <div className="space-y-2">
-      <div className="flex flex-wrap items-center gap-1.5">
-        <button
+    <div className="space-y-2.5">
+      {/* Horizontal scroll on mobile, clean wrap on desktop */}
+      <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:flex-wrap sm:overflow-visible no-scrollbar">
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.94 }}
           onClick={() => handleSelect('all')}
-          className={`rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer border ${
+          className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer border ${
             selectedTopic === 'all'
-              ? 'bg-stone-900 text-white border-stone-900 shadow-2xs'
-              : 'bg-white text-stone-600 border-stone-200 hover:border-stone-300 hover:text-stone-900'
+              ? 'bg-[var(--accent)] text-white border-transparent shadow-sm'
+              : 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-card)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]'
           }`}
         >
-          Tất cả (Bài 1–15)
-        </button>
+          Tất cả (1–15)
+        </motion.button>
 
         {TOPICS.map((topic) => {
           const active = selectedTopic === topic.id;
           return (
-            <button
+            <motion.button
               key={topic.id}
               type="button"
+              whileTap={{ scale: 0.94 }}
               title={`${topic.name} (${topic.hanzi})`}
               onClick={() => handleSelect(topic.id)}
-              className={`inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-semibold transition-all cursor-pointer border ${
+              className={`shrink-0 inline-flex items-center gap-1 rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer border ${
                 active
-                  ? 'bg-red-700 text-white border-red-700 shadow-2xs'
-                  : 'bg-white text-stone-600 border-stone-200 hover:border-red-200 hover:text-red-700'
+                  ? 'bg-[var(--accent)] text-white border-transparent shadow-sm'
+                  : 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-card)] hover:border-[var(--border-strong)] hover:text-[var(--text-main)]'
               }`}
             >
               <span>{topic.shortName}</span>
-            </button>
+            </motion.button>
           );
         })}
       </div>
 
       {activeMeta ? (
-        <div className="flex flex-wrap items-baseline gap-2 rounded-xl border border-red-100 bg-red-50/50 px-3.5 py-2 text-xs">
-          <span className="font-bold text-red-800">{activeMeta.name}</span>
-          <span className="font-hanzi font-semibold text-stone-800">
+        <div className="flex flex-wrap items-baseline gap-2 rounded-2xl border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3.5 py-2 text-xs">
+          <span className="font-extrabold text-[var(--accent-text)]">{activeMeta.name}</span>
+          <span className="font-hanzi font-bold text-[var(--text-main)]">
             {activeMeta.hanzi}
           </span>
-          <span className="text-stone-500">({activeMeta.pinyin})</span>
-          <span className="hidden sm:inline text-stone-400">·</span>
-          <span className="text-stone-600">{activeMeta.description}</span>
+          <span className="text-[var(--text-muted)]">({activeMeta.pinyin})</span>
+          <span className="hidden sm:inline text-[var(--text-muted)]">·</span>
+          <span className="text-[var(--text-muted)]">{activeMeta.description}</span>
         </div>
       ) : null}
     </div>

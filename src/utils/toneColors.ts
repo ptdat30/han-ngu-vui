@@ -15,9 +15,9 @@ export const TONE_STYLES: Record<number, ToneStyle> = {
     shortLabel: 'Thanh 1',
     mark: 'ā',
     description: 'Cao và bằng phẳng (5-5)',
-    textClass: 'text-red-600',
-    bgClass: 'bg-red-50',
-    borderClass: 'border-red-200',
+    textClass: 'text-rose-500',
+    bgClass: 'bg-rose-500/12',
+    borderClass: 'border-rose-400/35',
     contourPath: 'M 8 12 L 52 12',
   },
   2: {
@@ -25,9 +25,9 @@ export const TONE_STYLES: Record<number, ToneStyle> = {
     shortLabel: 'Thanh 2',
     mark: 'á',
     description: 'Đi lên rõ ràng như dấu sắc (3-5)',
-    textClass: 'text-amber-600',
-    bgClass: 'bg-amber-50',
-    borderClass: 'border-amber-200',
+    textClass: 'text-amber-500',
+    bgClass: 'bg-amber-500/12',
+    borderClass: 'border-amber-400/35',
     contourPath: 'M 8 30 L 52 10',
   },
   3: {
@@ -35,9 +35,9 @@ export const TONE_STYLES: Record<number, ToneStyle> = {
     shortLabel: 'Thanh 3',
     mark: 'ǎ',
     description: 'Xuống thấp rồi vút lên (2-1-4)',
-    textClass: 'text-teal-700',
-    bgClass: 'bg-teal-50',
-    borderClass: 'border-teal-200',
+    textClass: 'text-emerald-500',
+    bgClass: 'bg-emerald-500/12',
+    borderClass: 'border-emerald-400/35',
     contourPath: 'M 8 24 Q 26 42 52 16',
   },
   4: {
@@ -45,9 +45,9 @@ export const TONE_STYLES: Record<number, ToneStyle> = {
     shortLabel: 'Thanh 4',
     mark: 'à',
     description: 'Xuống dứt khoát và mạnh (5-1)',
-    textClass: 'text-indigo-600',
-    bgClass: 'bg-indigo-50',
-    borderClass: 'border-indigo-200',
+    textClass: 'text-sky-500',
+    bgClass: 'bg-sky-500/12',
+    borderClass: 'border-sky-400/35',
     contourPath: 'M 8 10 L 52 38',
   },
   5: {
@@ -55,14 +55,14 @@ export const TONE_STYLES: Record<number, ToneStyle> = {
     shortLabel: 'Thanh nhẹ',
     mark: 'a',
     description: 'Đọc nhẹ và ngắn',
-    textClass: 'text-stone-500',
-    bgClass: 'bg-stone-100',
-    borderClass: 'border-stone-200',
+    textClass: 'text-[var(--text-muted)]',
+    bgClass: 'bg-[var(--bg-soft)]',
+    borderClass: 'border-[var(--border-card)]',
     contourPath: 'M 22 24 L 38 24',
   },
 };
 
 export function getToneTextColor(tone: number, enabled: boolean): string {
-  if (!enabled) return 'text-stone-900';
-  return TONE_STYLES[tone]?.textClass ?? 'text-stone-900';
+  if (!enabled) return 'text-[var(--text-main)]';
+  return TONE_STYLES[tone]?.textClass ?? 'text-[var(--text-main)]';
 }

@@ -9,11 +9,13 @@ import {
   ArrowRight,
   Trophy,
   CheckCircle2,
-  BookOpen,
+  Heart,
+  Sparkles,
 } from 'lucide-react';
 import { TOPICS, VOCABULARY } from '../../data/vocabulary';
 import { getLevelInfo, useLearningStore } from '../../store/useLearningStore';
 import { TONE_STYLES } from '../../utils/toneColors';
+import { ThemeMascot } from '../common/ThemeMascot';
 import type { GameModeId, TopicId } from '../../types/chinese';
 
 interface GameCardConfig {
@@ -24,8 +26,7 @@ interface GameCardConfig {
   description: string;
   badge: string;
   icon: typeof Layers;
-  accentBg: string;
-  accentText: string;
+  gradient: string;
 }
 
 const GAME_CARDS: GameCardConfig[] = [
@@ -34,72 +35,68 @@ const GAME_CARDS: GameCardConfig[] = [
     title: 'Thẻ Ghi Nhớ 3D',
     hanzi: '闪卡记忆',
     pinyin: 'shǎnkǎ jìyì',
-    description: 'Lật thẻ tương tác xem Hán tự, Pinyin, nghĩa Tiếng Việt, âm Hán Việt và ví dụ thực tế.',
-    badge: 'Học từ mới',
+    description: 'Lật thẻ 2 chiều Trung↔Việt, kèm phân tích Bộ thủ 410 chữ & phát âm chuẩn.',
+    badge: 'Có Bộ Thủ',
     icon: Layers,
-    accentBg: 'bg-red-50 border-red-200',
-    accentText: 'text-red-700',
+    gradient: 'from-pink-500 to-rose-500',
   },
   {
     id: 'quiz',
     title: 'Trắc Nghiệm Tốc Độ',
     hanzi: '极速测验',
     pinyin: 'jísù cèyàn',
-    description: '3 chế độ chơi: Đọc Hán tự, Dịch Tiếng Việt và Nghe phát âm. Tích chuỗi Combo nhận điểm gấp đôi!',
+    description: '3 chế độ Hán→Việt, Việt→Hán & Nghe chọn từ. Tích chuỗi Combo x3 điểm!',
     badge: 'Phản xạ nhanh',
     icon: Zap,
-    accentBg: 'bg-amber-50 border-amber-200',
-    accentText: 'text-amber-700',
+    gradient: 'from-fuchsia-500 to-pink-500',
   },
   {
     id: 'match',
     title: 'Ghép Đôi Thần Tốc',
     hanzi: '汉字配对',
     pinyin: 'Hànzì pèiduì',
-    description: 'Ghép nhanh các cặp Hán tự với nghĩa Tiếng Việt hoặc Pinyin trước khi hết giờ.',
+    description: 'Ghép nhanh cặp Hán tự với Tiếng Việt hoặc Pinyin và phá kỷ lục thời gian.',
     badge: 'Trò chơi trí nhớ',
     icon: Grid2x2,
-    accentBg: 'bg-teal-50 border-teal-200',
-    accentText: 'text-teal-700',
+    gradient: 'from-rose-400 to-pink-600',
   },
   {
     id: 'tones',
     title: 'Luyện 4 Thanh Điệu',
     hanzi: '声调大师',
     pinyin: 'shēngdiào dàshī',
-    description: 'Nghe phát âm chuẩn và nhận diện chính xác Thanh 1, 2, 3, 4 với biểu đồ cao độ trực quan.',
+    description: 'Nghe phát âm chuẩn và chọn đúng Thanh 1, 2, 3, 4 cùng biểu đồ cao độ.',
     badge: 'Chuẩn phát âm',
     icon: AudioLines,
-    accentBg: 'bg-indigo-50 border-indigo-200',
-    accentText: 'text-indigo-700',
+    gradient: 'from-purple-500 to-fuchsia-500',
   },
   {
     id: 'sentence',
     title: 'Ghép Câu & Gõ Pinyin',
     hanzi: '趣味造句',
     pinyin: 'qùwèi zàojù',
-    description: 'Sắp xếp các mảnh từ Hán tự thành câu hoàn chỉnh theo nghĩa Tiếng Việt hoặc thử thách gõ Pinyin.',
-    badge: 'Ngữ pháp & Giao tiếp',
+    description: 'Sắp xếp câu giao tiếp chuẩn từng bài Boya 1 hoặc thử thách gõ Pinyin.',
+    badge: 'Ngữ pháp Boya',
     icon: Puzzle,
-    accentBg: 'bg-emerald-50 border-emerald-200',
-    accentText: 'text-emerald-700',
+    gradient: 'from-pink-500 to-purple-500',
   },
   {
     id: 'writing',
     title: 'Tập Viết Hán Tự',
     hanzi: '汉字书写',
     pinyin: 'Hànzì shūxiě',
-    description: 'Luyện tô nét chữ Hán trên khung ô chữ Mễ (米字格) truyền thống với bút lông kỹ thuật số.',
+    description: 'Tô chữ Hán mượt bằng ngón tay hoặc chuột trên khung ô chữ Mễ (米字格).',
     badge: 'Nhớ mặt chữ',
     icon: PenTool,
-    accentBg: 'bg-rose-50 border-rose-200',
-    accentText: 'text-rose-700',
+    gradient: 'from-rose-500 to-fuchsia-500',
   },
 ];
 
 export function Dashboard() {
   const setActiveMode = useLearningStore((s) => s.setActiveMode);
   const setSelectedTopic = useLearningStore((s) => s.setSelectedTopic);
+  const theme = useLearningStore((s) => s.theme);
+  const setTheme = useLearningStore((s) => s.setTheme);
   const xp = useLearningStore((s) => s.xp);
   const masteredIds = useLearningStore((s) => s.masteredIds);
   const bestQuizScore = useLearningStore((s) => s.bestQuizScore);
@@ -115,111 +112,165 @@ export function Dashboard() {
   };
 
   return (
-    <div className="space-y-10 pb-12">
-      {/* Hero Banner */}
-      <section className="relative overflow-hidden rounded-3xl border border-stone-200/80 bg-white p-6 sm:p-10 shadow-xs">
-        <div className="pointer-events-none absolute -right-10 -top-12 select-none font-hanzi-serif text-[180px] sm:text-[240px] font-bold leading-none text-red-700/[0.05]">
-          汉语
-        </div>
+    <div className="space-y-7 sm:space-y-9">
+      {/* Kawaii Hero Card */}
+      <section className="relative overflow-hidden rounded-[2rem] kawaii-card p-5 sm:p-8">
+        {/* Decorative soft blobs */}
+        <div className="pointer-events-none absolute -right-12 -top-12 h-52 w-52 rounded-full bg-pink-400/15 blur-3xl" />
+        <div className="pointer-events-none absolute -left-10 -bottom-12 h-44 w-44 rounded-full bg-fuchsia-400/15 blur-3xl" />
 
-        <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
-          <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
-              <span>Giáo trình Hán ngữ BOYA · Sơ cấp Tập 1 (Bài 1–15)</span>
-              <span>·</span>
-              <span>{totalWords} từ vựng chuẩn có phát âm</span>
+        <div className="relative z-10 grid gap-6 lg:grid-cols-12 lg:items-center">
+          <div className="lg:col-span-7 space-y-4">
+            <div className="flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-3 py-1 text-[11px] sm:text-xs font-bold text-[var(--accent-text)]">
+                <Sparkles size={13} strokeWidth={1.75} />
+                Boya Sơ cấp 1 · Bài 1–15 ({totalWords} từ)
+              </span>
             </div>
 
-            <h1 className="text-3xl sm:text-4xl font-extrabold tracking-tight text-stone-900 leading-tight">
-              Học Tiếng Trung dễ dàng và thú vị qua{' '}
-              <span className="text-red-700">6 chế độ trò chơi</span>
-            </h1>
-
-            <p className="text-sm sm:text-base text-stone-600 max-w-2xl leading-relaxed">
-              Mỗi bài học đều tích hợp đầy đủ <strong className="text-stone-900">Hán tự</strong>,{' '}
-              <strong className="text-stone-900">Pinyin tô màu thanh điệu</strong>,{' '}
-              <strong className="text-stone-900">nghĩa Tiếng Việt</strong>, âm Hán Việt và phát âm chuẩn giúp bạn nhớ lâu tự nhiên.
-            </p>
-
-            <div className="flex flex-wrap items-center gap-3 pt-1">
-              <button
-                type="button"
-                onClick={() => setActiveMode('quiz')}
-                className="inline-flex items-center gap-2 rounded-xl bg-red-700 px-5 py-3 text-sm font-semibold text-white shadow-sm transition-all hover:bg-red-800 active:scale-95 cursor-pointer"
+            <div className="flex items-center gap-3.5">
+              <motion.div
+                key={theme}
+                initial={{ rotate: -10, scale: 0.85 }}
+                animate={{ rotate: 0, scale: 1 }}
+                transition={{ type: 'spring', stiffness: 260, damping: 18 }}
+                className="flex h-16 w-16 sm:h-20 sm:w-20 shrink-0 items-center justify-center rounded-3xl border-2 border-[var(--border-strong)] bg-[var(--bg-soft)] shadow-sm"
               >
-                <Zap size={17} strokeWidth={1.5} />
-                <span>Chơi Trắc Nghiệm Ngay</span>
-              </button>
-              <button
+                <ThemeMascot theme={theme} size={62} />
+              </motion.div>
+              <div>
+                <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)] leading-tight">
+                  Học Tiếng Trung thật vui cùng{' '}
+                  <span className="bg-gradient-to-r from-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
+                    {theme === 'kitty' ? 'Hello Kitty' : 'Kuromi'}
+                  </span>
+                </h1>
+                <p className="mt-1 text-xs sm:text-sm text-[var(--text-muted)]">
+                  Đầy đủ Hán tự · Pinyin · Tiếng Việt · Bộ thủ · Phát âm chuẩn
+                </p>
+              </div>
+            </div>
+
+            {/* Theme Selector Cards (Hello Kitty vs Kuromi) */}
+            <div className="grid grid-cols-2 gap-2.5 pt-1 max-w-md">
+              <motion.button
                 type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={() => setTheme('kitty')}
+                className={`flex items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition-all cursor-pointer ${
+                  theme === 'kitty'
+                    ? 'border-pink-500 bg-pink-50/90 shadow-sm'
+                    : 'border-[var(--border-card)] bg-[var(--bg-soft)] opacity-80 hover:opacity-100'
+                }`}
+              >
+                <ThemeMascot theme="kitty" size={34} className="shrink-0" />
+                <div className="min-w-0">
+                  <p className={`text-xs font-extrabold truncate ${theme === 'kitty' ? 'text-pink-700' : 'text-[var(--text-main)]'}`}>
+                    Hello Kitty
+                  </p>
+                  <p className={`text-[10px] truncate ${theme === 'kitty' ? 'text-pink-500' : 'text-[var(--text-muted)]'}`}>
+                    Hồng dâu ngọt ngào
+                  </p>
+                </div>
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={() => setTheme('kuromi')}
+                className={`flex items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition-all cursor-pointer ${
+                  theme === 'kuromi'
+                    ? 'border-fuchsia-400 bg-fuchsia-950/60 shadow-sm'
+                    : 'border-[var(--border-card)] bg-[var(--bg-soft)] opacity-80 hover:opacity-100'
+                }`}
+              >
+                <ThemeMascot theme="kuromi" size={34} className="shrink-0" />
+                <div className="min-w-0">
+                  <p className={`text-xs font-extrabold truncate ${theme === 'kuromi' ? 'text-pink-300' : 'text-[var(--text-main)]'}`}>
+                    Kuromi
+                  </p>
+                  <p className={`text-[10px] truncate ${theme === 'kuromi' ? 'text-fuchsia-300' : 'text-[var(--text-muted)]'}`}>
+                    Hồng tím cá tính
+                  </p>
+                </div>
+              </motion.button>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.95 }}
                 onClick={() => setActiveMode('flashcards')}
-                className="inline-flex items-center gap-2 rounded-xl border border-stone-300 bg-white px-5 py-3 text-sm font-semibold text-stone-800 transition-all hover:bg-stone-50 active:scale-95 cursor-pointer"
+                className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-500 px-5 py-3 text-xs sm:text-sm font-bold text-white shadow-md shadow-pink-500/25 transition-all hover:brightness-105 cursor-pointer"
               >
-                <Layers size={17} strokeWidth={1.5} />
+                <Layers size={17} strokeWidth={1.75} />
                 <span>Học Thẻ Ghi Nhớ</span>
-              </button>
-              <button
+              </motion.button>
+              <motion.button
                 type="button"
-                onClick={() => setActiveMode('dictionary')}
-                className="inline-flex items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-stone-600 transition-colors hover:text-stone-900 cursor-pointer"
+                whileTap={{ scale: 0.95 }}
+                onClick={() => setActiveMode('quiz')}
+                className="inline-flex items-center gap-2 rounded-2xl border-2 border-[var(--border-strong)] bg-[var(--bg-card)] px-5 py-2.5 text-xs sm:text-sm font-bold text-[var(--accent-text)] transition-all hover:bg-[var(--accent-soft)] cursor-pointer"
               >
-                <BookOpen size={17} strokeWidth={1.5} />
-                <span>Tra cứu từ điển</span>
-              </button>
+                <Zap size={17} strokeWidth={1.75} />
+                <span>Chơi Trắc Nghiệm</span>
+              </motion.button>
             </div>
           </div>
 
           {/* Player Progress Card */}
           <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-stone-200 bg-[#FAF7F2] p-5 space-y-4">
+            <div className="rounded-3xl kawaii-soft p-4 sm:p-5 space-y-4">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs font-medium uppercase tracking-wider text-stone-500">
-                    Cấp độ hiện tại
+                  <p className="text-[11px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
+                    Hành trình học tập
                   </p>
                   <div className="mt-0.5 flex items-baseline gap-2">
-                    <h2 className="text-xl font-bold text-stone-900">
+                    <h2 className="text-lg sm:text-xl font-extrabold text-[var(--text-main)]">
                       Lv.{levelInfo.level} · {levelInfo.title}
                     </h2>
-                    <span className="font-hanzi text-sm font-semibold text-red-700">
+                    <span className="font-hanzi text-sm font-bold text-[var(--accent)]">
                       {levelInfo.hanziTitle}
                     </span>
                   </div>
                 </div>
-                <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-amber-100 text-amber-700">
-                  <Trophy size={22} strokeWidth={1.5} />
+                <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br from-pink-500 to-fuchsia-500 text-white shadow-sm">
+                  <Trophy size={21} strokeWidth={1.75} />
                 </div>
               </div>
 
               <div>
-                <div className="mb-1.5 flex items-center justify-between text-xs">
-                  <span className="font-medium text-stone-600">{xp} XP</span>
-                  <span className="text-stone-500">Mục tiêu: {levelInfo.nextLevelXp} XP</span>
+                <div className="mb-1.5 flex items-center justify-between text-xs font-bold">
+                  <span className="text-[var(--accent-text)]">{xp} XP</span>
+                  <span className="text-[var(--text-muted)]">Mục tiêu: {levelInfo.nextLevelXp} XP</span>
                 </div>
-                <div className="h-2.5 w-full overflow-hidden rounded-full bg-stone-200">
-                  <div
-                    className="h-full rounded-full bg-gradient-to-r from-red-600 to-amber-500 transition-all duration-500"
-                    style={{ width: `${levelInfo.progressPercent}%` }}
+                <div className="h-3 w-full overflow-hidden rounded-full bg-[var(--bg-card)] border border-[var(--border-card)] p-0.5">
+                  <motion.div
+                    initial={{ width: 0 }}
+                    animate={{ width: `${Math.max(4, levelInfo.progressPercent)}%` }}
+                    transition={{ duration: 0.6, ease: 'easeOut' }}
+                    className="h-full rounded-full bg-gradient-to-r from-pink-500 via-rose-400 to-fuchsia-500"
                   />
                 </div>
               </div>
 
-              <div className="grid grid-cols-3 gap-2.5 pt-1">
-                <div className="rounded-xl border border-stone-200/80 bg-white p-3 text-center">
-                  <p className="text-lg font-bold text-stone-900">
+              <div className="grid grid-cols-3 gap-2">
+                <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-2.5 text-center">
+                  <p className="text-base sm:text-lg font-extrabold text-[var(--text-main)]">
                     {masteredCount}/{totalWords}
                   </p>
-                  <p className="text-[11px] text-stone-500">Từ đã thuộc</p>
+                  <p className="text-[10px] font-semibold text-[var(--text-muted)]">Từ đã thuộc</p>
                 </div>
-                <div className="rounded-xl border border-stone-200/80 bg-white p-3 text-center">
-                  <p className="text-lg font-bold text-amber-700">{bestQuizScore}</p>
-                  <p className="text-[11px] text-stone-500">Kỷ lục Quiz</p>
+                <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-2.5 text-center">
+                  <p className="text-base sm:text-lg font-extrabold text-pink-500">{bestQuizScore}</p>
+                  <p className="text-[10px] font-semibold text-[var(--text-muted)]">Kỷ lục Quiz</p>
                 </div>
-                <div className="rounded-xl border border-stone-200/80 bg-white p-3 text-center">
-                  <p className="text-lg font-bold text-teal-700">
+                <div className="rounded-2xl border border-[var(--border-card)] bg-[var(--bg-card)] p-2.5 text-center">
+                  <p className="text-base sm:text-lg font-extrabold text-fuchsia-500">
                     {bestMatchTimeSec !== null ? `${bestMatchTimeSec}s` : '--'}
                   </p>
-                  <p className="text-[11px] text-stone-500">Ghép đôi nhanh</p>
+                  <p className="text-[10px] font-semibold text-[var(--text-muted)]">Ghép nhanh</p>
                 </div>
               </div>
             </div>
@@ -228,19 +279,20 @@ export function Dashboard() {
       </section>
 
       {/* 6 Game Modes Grid */}
-      <section className="space-y-4">
-        <div className="flex items-end justify-between">
+      <section className="space-y-3.5">
+        <div className="flex items-center justify-between">
           <div>
-            <h2 className="text-xl sm:text-2xl font-bold text-stone-900">
-              Chọn chế độ chơi & luyện tập
+            <h2 className="text-lg sm:text-2xl font-extrabold text-[var(--text-main)] flex items-center gap-2">
+              <Heart size={20} strokeWidth={1.75} className="text-pink-500 fill-pink-500/20" />
+              6 Chế độ trò chơi siêu cuốn
             </h2>
-            <p className="text-sm text-stone-500">
-              Mỗi chế độ rèn luyện một kỹ năng khác nhau: nhớ mặt chữ, nghe thanh điệu, phản xạ nghĩa và viết chữ.
+            <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+              Chạm để bắt đầu luyện nhớ mặt chữ, nghe thanh điệu và phản xạ ngay!
             </p>
           </div>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {GAME_CARDS.map((card, idx) => {
             const Icon = card.icon;
             return (
@@ -250,40 +302,42 @@ export function Dashboard() {
                 initial={{ opacity: 0, y: 12 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ delay: idx * 0.04 }}
+                whileHover={{ y: -3 }}
+                whileTap={{ scale: 0.97 }}
                 onClick={() => setActiveMode(card.id)}
-                className="group flex flex-col justify-between rounded-2xl border border-stone-200/90 bg-white p-5 text-left transition-all hover:-translate-y-0.5 hover:border-red-300 hover:shadow-md cursor-pointer"
+                className="group flex flex-col justify-between rounded-3xl kawaii-card p-4 sm:p-5 text-left cursor-pointer hover:border-[var(--border-strong)]"
               >
-                <div className="space-y-3.5">
-                  <div className="flex items-start justify-between gap-3">
+                <div className="space-y-3">
+                  <div className="flex items-start justify-between gap-2">
                     <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl border ${card.accentBg} ${card.accentText}`}
+                      className={`flex h-11 w-11 items-center justify-center rounded-2xl bg-gradient-to-br ${card.gradient} text-white shadow-sm`}
                     >
-                      <Icon size={22} strokeWidth={1.5} />
+                      <Icon size={21} strokeWidth={1.75} />
                     </div>
-                    <span className="rounded-full bg-stone-100 px-2.5 py-1 text-[11px] font-medium text-stone-600">
+                    <span className="rounded-full bg-[var(--accent-soft)] px-2.5 py-1 text-[10px] font-bold text-[var(--accent-text)]">
                       {card.badge}
                     </span>
                   </div>
 
                   <div>
                     <div className="flex items-baseline gap-2">
-                      <h3 className="text-base font-bold text-stone-900 group-hover:text-red-700 transition-colors">
+                      <h3 className="text-base font-extrabold text-[var(--text-main)] group-hover:text-[var(--accent)] transition-colors">
                         {card.title}
                       </h3>
-                      <span className="font-hanzi text-xs font-medium text-stone-400">
+                      <span className="font-hanzi text-xs font-semibold text-[var(--text-muted)]">
                         {card.hanzi}
                       </span>
                     </div>
-                    <p className="mt-1.5 text-xs sm:text-sm text-stone-600 leading-relaxed">
+                    <p className="mt-1 text-xs sm:text-sm text-[var(--text-muted)] leading-relaxed">
                       {card.description}
                     </p>
                   </div>
                 </div>
 
-                <div className="mt-5 flex items-center justify-between border-t border-stone-100 pt-3 text-xs font-semibold text-red-700">
-                  <span className="text-stone-400 font-normal">{card.pinyin}</span>
-                  <span className="inline-flex items-center gap-1 group-hover:translate-x-0.5 transition-transform">
-                    Bắt đầu <ArrowRight size={14} strokeWidth={1.5} />
+                <div className="mt-4 flex items-center justify-between border-t border-[var(--border-card)] pt-3 text-xs font-bold text-[var(--accent)]">
+                  <span className="text-[var(--text-muted)] font-medium">{card.pinyin}</span>
+                  <span className="inline-flex items-center gap-1 group-hover:translate-x-1 transition-transform">
+                    Chơi ngay <ArrowRight size={14} strokeWidth={2} />
                   </span>
                 </div>
               </motion.button>
@@ -292,32 +346,32 @@ export function Dashboard() {
         </div>
       </section>
 
-      {/* Tone Color Guide Strip */}
-      <section className="rounded-2xl border border-stone-200/80 bg-white p-5">
-        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-          <h3 className="text-sm font-bold text-stone-900">
-            Quy ước màu 4 thanh điệu tiếng Trung (Pinyin & Hán tự)
+      {/* Tone Color Guide */}
+      <section className="rounded-3xl kawaii-card p-4 sm:p-5">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-1">
+          <h3 className="text-sm font-extrabold text-[var(--text-main)]">
+            Bảng màu 4 thanh điệu tiếng Trung
           </h3>
-          <span className="text-xs text-stone-500">
-            Giúp não bộ ghi nhớ thanh điệu bằng màu sắc trực quan
+          <span className="text-[11px] text-[var(--text-muted)]">
+            Màu sắc giúp nhớ thanh điệu siêu nhanh
           </span>
         </div>
-        <div className="grid gap-2.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 lg:grid-cols-4">
           {[1, 2, 3, 4].map((tone) => {
             const style = TONE_STYLES[tone];
             return (
               <div
                 key={tone}
-                className={`flex items-center gap-3 rounded-xl border p-3 ${style.bgClass} ${style.borderClass}`}
+                className={`flex items-center gap-2.5 rounded-2xl border p-2.5 ${style.bgClass} ${style.borderClass}`}
               >
                 <div
-                  className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-white font-bold text-lg shadow-2xs ${style.textClass}`}
+                  className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-[var(--bg-card)] font-extrabold text-lg shadow-2xs ${style.textClass}`}
                 >
                   {style.mark}
                 </div>
                 <div className="min-w-0">
-                  <p className={`text-xs font-bold ${style.textClass}`}>{style.label}</p>
-                  <p className="text-[11px] text-stone-600 truncate">{style.description}</p>
+                  <p className={`text-xs font-extrabold ${style.textClass}`}>{style.shortLabel}</p>
+                  <p className="text-[10px] text-[var(--text-muted)] truncate">{style.description}</p>
                 </div>
               </div>
             );
@@ -325,60 +379,59 @@ export function Dashboard() {
         </div>
       </section>
 
-      {/* Boya 1 Lesson Decks (Bài 1 - Bài 15) */}
-      <section className="space-y-4">
+      {/* 15 Boya Lessons */}
+      <section className="space-y-3.5">
         <div>
-          <h2 className="text-xl sm:text-2xl font-bold text-stone-900">
-            Giáo trình Hán ngữ Boya Sơ cấp 1 (Bài 1 – Bài 15)
+          <h2 className="text-lg sm:text-2xl font-extrabold text-[var(--text-main)]">
+            Giáo trình Boya Sơ cấp 1 (Bài 1 – Bài 15)
           </h2>
-          <p className="text-sm text-stone-500">
-            博雅汉语·初级起步篇 I (Phiên bản thứ 2) — Chọn một bài học để luyện thẻ nhớ và trò chơi theo đúng tiến trình sách.
+          <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+            博雅汉语·初级起步篇 I — Chạm vào từng bài để học thẻ nhớ & bộ thủ.
           </p>
         </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {TOPICS.map((topic) => {
             const topicWords = VOCABULARY.filter((w) => w.category === topic.id);
             const topicMastered = topicWords.filter((w) => masteredIds.includes(w.id)).length;
             const pct = Math.round((topicMastered / topicWords.length) * 100);
 
             return (
-              <button
+              <motion.button
                 key={topic.id}
                 type="button"
+                whileTap={{ scale: 0.97 }}
                 onClick={() => handleOpenTopic(topic.id)}
-                className="group rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition-all hover:border-red-300 hover:shadow-sm cursor-pointer"
+                className="group rounded-3xl kawaii-card p-4 text-left hover:border-[var(--border-strong)] cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-hanzi text-xl font-bold text-stone-900 group-hover:text-red-700 transition-colors">
+                  <span className="font-hanzi text-xl font-bold text-[var(--text-main)] group-hover:text-[var(--accent)] transition-colors">
                     {topic.hanzi}
                   </span>
-                  <span
-                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${topic.badgeClass}`}
-                  >
+                  <span className="shrink-0 rounded-full border border-[var(--border-strong)] bg-[var(--accent-soft)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--accent-text)]">
                     {topic.shortName} · {topicWords.length} từ
                   </span>
                 </div>
-                <p className="mt-1 text-xs font-medium text-stone-400">{topic.pinyin}</p>
-                <h3 className="mt-1 text-sm font-bold text-stone-900">{topic.name}</h3>
-                <p className="mt-1 text-xs text-stone-500 line-clamp-2">{topic.description}</p>
+                <p className="mt-1 text-xs font-semibold text-[var(--accent)]">{topic.pinyin}</p>
+                <h3 className="mt-0.5 text-sm font-extrabold text-[var(--text-main)]">{topic.name}</h3>
+                <p className="mt-1 text-xs text-[var(--text-muted)] line-clamp-2">{topic.description}</p>
 
-                <div className="mt-3.5 space-y-1">
+                <div className="mt-3 space-y-1">
                   <div className="flex items-center justify-between text-[11px]">
-                    <span className="inline-flex items-center gap-1 text-stone-500">
-                      <CheckCircle2 size={12} strokeWidth={1.5} className="text-teal-600" />
+                    <span className="inline-flex items-center gap-1 text-[var(--text-muted)]">
+                      <CheckCircle2 size={12} strokeWidth={1.75} className="text-pink-500" />
                       Đã thuộc {topicMastered}/{topicWords.length}
                     </span>
-                    <span className="font-semibold text-stone-700">{pct}%</span>
+                    <span className="font-bold text-[var(--text-main)]">{pct}%</span>
                   </div>
-                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-stone-100">
+                  <div className="h-1.5 w-full overflow-hidden rounded-full bg-[var(--bg-soft)]">
                     <div
-                      className="h-full rounded-full bg-teal-600 transition-all"
+                      className="h-full rounded-full bg-gradient-to-r from-pink-500 to-fuchsia-500 transition-all"
                       style={{ width: `${pct}%` }}
                     />
                   </div>
                 </div>
-              </button>
+              </motion.button>
             );
           })}
         </div>

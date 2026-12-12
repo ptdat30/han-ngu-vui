@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { motion } from 'framer-motion';
 import {
   Eraser,
   Eye,
@@ -12,11 +13,6 @@ import { VOCABULARY } from '../../data/vocabulary';
 import { useLearningStore } from '../../store/useLearningStore';
 import { AudioButton } from '../common/AudioButton';
 import { TopicFilterBar } from '../common/TopicFilterBar';
-
-// Step-by-step plan:
-// 1. Extract individual Hanzi characters with their parent word context from selectedTopic.
-// 2. Render an interactive HTML5 Canvas over a traditional Mi-zi-ge (米字格) calligraphy grid.
-// 3. Support smooth pointer drawing (mouse & touch), toggleable ghost guide, clear canvas, and XP reward.
 
 interface WritingCharItem {
   char: string;
@@ -32,7 +28,7 @@ export function HanziWritingGame() {
 
   const [charIndex, setCharIndex] = useState(0);
   const [showGhost, setShowGhost] = useState(true);
-  const [inkColor, setInkColor] = useState<'#1C1917' | '#B91C1C'>('#1C1917');
+  const [inkColor, setInkColor] = useState<'#4A192C' | '#EC4899' | '#9333EA'>('#EC4899');
   const [strokeCount, setStrokeCount] = useState(0);
   const [completedToast, setCompletedToast] = useState(false);
 
@@ -114,7 +110,7 @@ export function HanziWritingGame() {
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
     ctx.strokeStyle = inkColor;
-    ctx.lineWidth = 14;
+    ctx.lineWidth = 15;
     setStrokeCount((c) => c + 1);
   };
 
@@ -146,26 +142,24 @@ export function HanziWritingGame() {
   if (!current) return null;
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-12">
+    <div className="mx-auto max-w-4xl space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-stone-900">
-          Tập Viết Hán Tự <span className="font-hanzi text-red-700">汉字书写</span>
+        <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)]">
+          Tập Viết Hán Tự <span className="font-hanzi text-[var(--accent)]">汉字书写</span>
         </h1>
-        <p className="text-sm text-stone-500">
-          Tô theo nét mờ trên khung ô chữ Mễ (米字格) bằng chuột hoặc cảm ứng để ghi nhớ cấu trúc chữ Hán.
+        <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+          Tô theo nét mờ trên khung ô chữ Mễ (米字格) bằng ngón tay hoặc chuột.
         </p>
       </div>
 
       <TopicFilterBar />
 
-      <div className="grid gap-6 md:grid-cols-12 items-start">
-        {/* Left: Calligraphy Canvas */}
-        <div className="md:col-span-7 flex flex-col items-center space-y-4">
-          <div className="relative w-full max-w-[360px] aspect-square overflow-hidden rounded-3xl border-2 border-red-200 shadow-sm mizige-grid select-none">
-            {/* Faint Ghost Guide Character */}
+      <div className="grid gap-5 md:grid-cols-12 items-start">
+        <div className="md:col-span-7 flex flex-col items-center space-y-3.5">
+          <div className="relative w-full max-w-[340px] aspect-square overflow-hidden rounded-[2rem] border-2 border-[var(--border-strong)] shadow-md mizige-grid select-none">
             {showGhost ? (
               <div className="pointer-events-none absolute inset-0 flex items-center justify-center">
-                <span className="font-hanzi-serif text-[230px] leading-none text-stone-300/60">
+                <span className="font-hanzi-serif text-[220px] leading-none text-pink-300/45">
                   {current.char}
                 </span>
               </div>
@@ -183,60 +177,69 @@ export function HanziWritingGame() {
             />
 
             {completedToast ? (
-              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-teal-900/20 backdrop-blur-[1px]">
-                <div className="inline-flex items-center gap-2 rounded-2xl bg-teal-700 px-4 py-2.5 text-sm font-bold text-white shadow-lg">
-                  <CheckCircle2 size={18} strokeWidth={1.5} />
+              <div className="pointer-events-none absolute inset-0 z-20 flex items-center justify-center bg-pink-500/20 backdrop-blur-[1px]">
+                <div className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-500 px-4 py-2.5 text-sm font-extrabold text-white shadow-lg">
+                  <CheckCircle2 size={18} strokeWidth={2} />
                   <span>Tuyệt vời! +10 XP</span>
                 </div>
               </div>
             ) : null}
           </div>
 
-          {/* Canvas Toolbar */}
+          {/* Toolbar */}
           <div className="flex flex-wrap items-center justify-center gap-2">
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.94 }}
               onClick={clearCanvas}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-bold text-[var(--text-main)] cursor-pointer"
             >
-              <Eraser size={15} strokeWidth={1.5} />
+              <Eraser size={14} strokeWidth={1.75} />
               <span>Xóa bảng</span>
-            </button>
+            </motion.button>
 
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.94 }}
               onClick={() => setShowGhost((g) => !g)}
-              className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] px-3.5 py-2 text-xs font-bold text-[var(--text-main)] cursor-pointer"
             >
-              {showGhost ? <Eye size={15} strokeWidth={1.5} /> : <EyeOff size={15} strokeWidth={1.5} />}
+              {showGhost ? <Eye size={14} strokeWidth={1.75} /> : <EyeOff size={14} strokeWidth={1.75} />}
               <span>{showGhost ? 'Ẩn chữ mẫu' : 'Hiện chữ mẫu'}</span>
-            </button>
+            </motion.button>
 
-            <div className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-2.5 py-1.5">
+            <div className="inline-flex items-center gap-2 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] px-3 py-1.5">
               <button
                 type="button"
-                onClick={() => setInkColor('#1C1917')}
-                title="Mực đen truyền thống"
-                className={`h-5 w-5 rounded-full bg-stone-900 cursor-pointer ${
-                  inkColor === '#1C1917' ? 'ring-2 ring-offset-2 ring-stone-900' : ''
+                onClick={() => setInkColor('#EC4899')}
+                title="Mực hồng Kitty"
+                className={`h-5 w-5 rounded-full bg-pink-500 cursor-pointer ${
+                  inkColor === '#EC4899' ? 'ring-2 ring-offset-2 ring-pink-500' : ''
                 }`}
               />
               <button
                 type="button"
-                onClick={() => setInkColor('#B91C1C')}
-                title="Mực son đỏ"
-                className={`h-5 w-5 rounded-full bg-red-700 cursor-pointer ${
-                  inkColor === '#B91C1C' ? 'ring-2 ring-offset-2 ring-red-700' : ''
+                onClick={() => setInkColor('#9333EA')}
+                title="Mực tím Kuromi"
+                className={`h-5 w-5 rounded-full bg-purple-600 cursor-pointer ${
+                  inkColor === '#9333EA' ? 'ring-2 ring-offset-2 ring-purple-600' : ''
+                }`}
+              />
+              <button
+                type="button"
+                onClick={() => setInkColor('#4A192C')}
+                title="Mực đậm"
+                className={`h-5 w-5 rounded-full bg-[#4A192C] cursor-pointer ${
+                  inkColor === '#4A192C' ? 'ring-2 ring-offset-2 ring-[#4A192C]' : ''
                 }`}
               />
             </div>
           </div>
         </div>
 
-        {/* Right: Character Info & Navigation */}
-        <div className="md:col-span-5 rounded-3xl border border-stone-200 bg-white p-6 shadow-xs space-y-5">
+        <div className="md:col-span-5 rounded-[2rem] kawaii-card p-5 sm:p-6 space-y-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-semibold text-stone-400">
+            <span className="text-xs font-bold text-[var(--text-muted)]">
               Chữ {safeIndex + 1} / {characters.length}
             </span>
             <AudioButton text={current.wordHanzi} size="sm" showSlowOption label="Nghe" />
@@ -244,36 +247,37 @@ export function HanziWritingGame() {
 
           <div className="space-y-1">
             <div className="flex items-baseline gap-3">
-              <span className="font-hanzi-serif text-5xl font-bold text-stone-900">
+              <span className="font-hanzi-serif text-5xl font-bold text-[var(--text-main)]">
                 {current.char}
               </span>
-              <span className="text-lg font-bold text-red-700">{current.pinyin}</span>
+              <span className="text-lg font-extrabold text-[var(--accent)]">{current.pinyin}</span>
             </div>
-            <p className="text-sm text-stone-500">
-              Trong từ: <strong className="font-hanzi text-stone-900 text-base">{current.wordHanzi}</strong>
+            <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+              Trong từ: <strong className="font-hanzi text-[var(--text-main)] text-base">{current.wordHanzi}</strong>
             </p>
-            <p className="text-lg font-extrabold text-stone-900">{current.vietnamese}</p>
-            <p className="text-xs text-stone-500">
-              Âm Hán Việt: <strong className="text-stone-700">{current.hanViet}</strong>
+            <p className="text-lg font-extrabold text-[var(--text-main)]">{current.vietnamese}</p>
+            <p className="text-xs text-[var(--text-muted)]">
+              Hán Việt: <strong className="text-[var(--text-main)]">{current.hanViet}</strong>
             </p>
           </div>
 
-          <div className="rounded-2xl bg-[#FAF7F2] p-3.5 text-xs text-stone-600 space-y-1">
-            <p className="font-bold text-stone-800">Mẹo viết chữ Hán chuẩn:</p>
+          <div className="rounded-2xl kawaii-soft p-3.5 text-xs text-[var(--text-muted)] space-y-1">
+            <p className="font-extrabold text-[var(--text-main)]">Quy tắc bút thuận:</p>
             <p>• Ngang trước, sổ sau (先横后竖)</p>
             <p>• Phẩy trước, mác sau (先撇后捺)</p>
             <p>• Trên trước, dưới sau — Trái trước, phải sau</p>
           </div>
 
-          <button
+          <motion.button
             type="button"
+            whileTap={{ scale: 0.96 }}
             disabled={strokeCount === 0}
             onClick={handleFinishChar}
-            className="w-full inline-flex items-center justify-center gap-2 rounded-xl bg-teal-700 px-4 py-3 text-sm font-semibold text-white hover:bg-teal-800 disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
+            className="w-full inline-flex items-center justify-center gap-2 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-500 px-4 py-3 text-sm font-bold text-white shadow-md disabled:opacity-40 cursor-pointer disabled:cursor-not-allowed"
           >
-            <Sparkles size={16} strokeWidth={1.5} />
+            <Sparkles size={16} strokeWidth={1.75} />
             <span>Hoàn thành chữ này (+10 XP)</span>
-          </button>
+          </motion.button>
 
           <div className="flex items-center justify-between pt-1">
             <button
@@ -281,19 +285,19 @@ export function HanziWritingGame() {
               onClick={() =>
                 setCharIndex((prev) => (prev - 1 + characters.length) % characters.length)
               }
-              className="inline-flex items-center gap-1 rounded-xl border border-stone-200 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-soft)] px-3.5 py-2 text-xs font-bold text-[var(--text-main)] cursor-pointer"
             >
-              <ChevronLeft size={16} strokeWidth={1.5} />
+              <ChevronLeft size={15} strokeWidth={2} />
               Chữ trước
             </button>
 
             <button
               type="button"
               onClick={() => setCharIndex((prev) => (prev + 1) % characters.length)}
-              className="inline-flex items-center gap-1 rounded-xl border border-stone-200 px-3.5 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
+              className="inline-flex items-center gap-1 rounded-2xl border border-[var(--border-card)] bg-[var(--bg-soft)] px-3.5 py-2 text-xs font-bold text-[var(--text-main)] cursor-pointer"
             >
               Chữ sau
-              <ChevronRight size={16} strokeWidth={1.5} />
+              <ChevronRight size={15} strokeWidth={2} />
             </button>
           </div>
         </div>

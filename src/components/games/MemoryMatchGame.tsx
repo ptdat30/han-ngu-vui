@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import { motion } from 'framer-motion';
 import { Clock, RotateCcw, Trophy, Sparkles } from 'lucide-react';
 import { VOCABULARY } from '../../data/vocabulary';
 import { useLearningStore } from '../../store/useLearningStore';
@@ -17,11 +18,6 @@ interface MatchTile {
 }
 
 const PAIRS_COUNT = 6;
-
-// Step-by-step plan:
-// 1. Pick 6 words from selectedTopic and create 12 shuffled tiles (6 Hanzi + 6 Vietnamese or Pinyin).
-// 2. Allow clicking two tiles to check if they share wordId and differ in kind.
-// 3. Track elapsed seconds, moves, matched pairs; reward XP and record bestMatchTimeSec on completion.
 
 function buildTiles(
   pool: typeof VOCABULARY,
@@ -142,36 +138,36 @@ export function MemoryMatchGame() {
   };
 
   return (
-    <div className="mx-auto max-w-4xl space-y-6 pb-12">
+    <div className="mx-auto max-w-4xl space-y-5">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <h1 className="text-2xl font-bold text-stone-900">
-            Ghép Đôi Thần Tốc <span className="font-hanzi text-red-700">汉字配对</span>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)]">
+            Ghép Đôi Thần Tốc <span className="font-hanzi text-[var(--accent)]">汉字配对</span>
           </h1>
-          <p className="text-sm text-stone-500">
-            Chọn hai thẻ tương ứng để ghép cặp. Nhấn thẻ Hán tự sẽ tự động đọc phát âm!
+          <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+            Chạm hai thẻ tương ứng để ghép cặp. Thẻ Hán tự sẽ tự động phát âm!
           </p>
         </div>
 
-        <div className="inline-flex rounded-xl border border-stone-200 bg-white p-1">
+        <div className="inline-flex rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] p-1 self-start sm:self-auto">
           <button
             type="button"
             onClick={() => setPairMode('hanzi-vi')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
               pairMode === 'hanzi-vi'
-                ? 'bg-stone-900 text-white'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-[var(--accent)] text-white shadow-xs'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
             }`}
           >
-            Hán tự ↔ Tiếng Việt
+            Hán tự ↔ Việt
           </button>
           <button
             type="button"
             onClick={() => setPairMode('hanzi-pinyin')}
-            className={`rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+            className={`rounded-full px-3 py-1.5 text-xs font-bold transition-all cursor-pointer ${
               pairMode === 'hanzi-pinyin'
-                ? 'bg-stone-900 text-white'
-                : 'text-stone-600 hover:text-stone-900'
+                ? 'bg-[var(--accent)] text-white shadow-xs'
+                : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
             }`}
           >
             Hán tự ↔ Pinyin
@@ -181,102 +177,104 @@ export function MemoryMatchGame() {
 
       <TopicFilterBar />
 
-      {/* Stats Bar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-stone-200 bg-white px-5 py-3">
-        <div className="flex items-center gap-5 text-sm font-semibold text-stone-700">
-          <span className="inline-flex items-center gap-1.5 text-red-700">
-            <Clock size={16} strokeWidth={1.5} />
-            {elapsedSec} giây
+      {/* Stats */}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl kawaii-card px-4 py-3">
+        <div className="flex items-center gap-4 text-xs sm:text-sm font-bold text-[var(--text-main)]">
+          <span className="inline-flex items-center gap-1 text-[var(--accent)]">
+            <Clock size={15} strokeWidth={1.75} />
+            {elapsedSec}s
           </span>
-          <span>Lượt ghép: {moves}</span>
-          <span className="text-teal-700">
-            Đã ghép: {matchedWordIds.length}/{PAIRS_COUNT}
+          <span className="text-[var(--text-muted)]">Lượt: {moves}</span>
+          <span className="text-emerald-500">
+            {matchedWordIds.length}/{PAIRS_COUNT} cặp
           </span>
         </div>
 
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.94 }}
           onClick={initGame}
-          className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-[#FAF7F2] px-3 py-1.5 text-xs font-semibold text-stone-700 hover:bg-stone-200/70 cursor-pointer"
+          className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border-card)] bg-[var(--bg-soft)] px-3 py-1.5 text-xs font-bold text-[var(--text-main)] hover:border-[var(--border-strong)] cursor-pointer"
         >
-          <RotateCcw size={14} strokeWidth={1.5} />
+          <RotateCcw size={13} strokeWidth={1.75} />
           <span>Chơi lại</span>
-        </button>
+        </motion.button>
       </div>
 
-      {/* Board or Victory */}
       {isCompleted ? (
-        <div className="mx-auto max-w-lg rounded-3xl border border-teal-200 bg-white p-8 text-center shadow-xs space-y-5">
-          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-teal-100 text-teal-700">
-            <Trophy size={32} strokeWidth={1.5} />
+        <div className="mx-auto max-w-lg rounded-[2rem] kawaii-card p-8 text-center space-y-5">
+          <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-pink-500 to-fuchsia-500 text-white shadow-md">
+            <Trophy size={30} strokeWidth={1.75} />
           </div>
           <div>
-            <p className="font-hanzi text-lg font-bold text-teal-700">完成配对！</p>
-            <h2 className="mt-1 text-2xl font-extrabold text-stone-900">
-              Xuất sắc! Bạn đã ghép xong bảng!
+            <p className="font-hanzi text-lg font-bold text-[var(--accent)]">完成配对！</p>
+            <h2 className="mt-1 text-2xl font-extrabold text-[var(--text-main)]">
+              Xuất sắc! Đã ghép xong bảng!
             </h2>
-            <p className="mt-1 text-sm text-stone-500">
-              Thời gian: <strong className="text-stone-900">{elapsedSec} giây</strong> · Số lượt:{' '}
-              <strong className="text-stone-900">{moves}</strong>
+            <p className="mt-1 text-sm text-[var(--text-muted)]">
+              Thời gian: <strong className="text-[var(--text-main)]">{elapsedSec} giây</strong> · Số lượt:{' '}
+              <strong className="text-[var(--text-main)]">{moves}</strong>
             </p>
           </div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-4 py-1.5 text-sm font-bold text-amber-700">
-            <Sparkles size={16} strokeWidth={1.5} />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-[var(--accent-soft)] px-4 py-1.5 text-sm font-extrabold text-[var(--accent-text)]">
+            <Sparkles size={15} strokeWidth={1.75} />
             <span>+30 XP</span>
           </div>
           <div>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.95 }}
               onClick={initGame}
-              className="inline-flex items-center gap-2 rounded-xl bg-teal-700 px-6 py-3 text-sm font-semibold text-white hover:bg-teal-800 cursor-pointer"
+              className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-500 px-6 py-3 text-sm font-bold text-white shadow-md cursor-pointer"
             >
-              <RotateCcw size={16} strokeWidth={1.5} />
+              <RotateCcw size={16} strokeWidth={1.75} />
               <span>Chơi ván mới</span>
-            </button>
+            </motion.button>
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 md:grid-cols-4">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-3 md:grid-cols-4">
           {tiles.map((tile) => {
             const isMatched = matchedWordIds.includes(tile.wordId);
             const isSelected = selectedUids.includes(tile.uid);
             const isWrong = wrongUids.includes(tile.uid);
 
             let tileClass =
-              'border-stone-200 bg-white hover:border-red-300 hover:-translate-y-0.5 hover:shadow-sm';
+              'kawaii-card hover:border-[var(--border-strong)] hover:-translate-y-0.5';
             if (isMatched) {
               tileClass =
-                'border-teal-200 bg-teal-50/60 opacity-45 scale-95 cursor-default';
+                'border-emerald-400/50 bg-emerald-500/10 opacity-40 scale-95 cursor-default';
             } else if (isWrong) {
-              tileClass = 'border-red-500 bg-red-50 ring-2 ring-red-300';
+              tileClass = 'border-rose-500 bg-rose-500/15 ring-2 ring-rose-400/50';
             } else if (isSelected) {
               tileClass =
-                'border-red-600 bg-red-50/70 ring-2 ring-red-500/40 -translate-y-0.5';
+                'border-[var(--accent)] bg-[var(--accent-soft)] ring-2 ring-pink-400/40 -translate-y-0.5';
             }
 
             return (
-              <button
+              <motion.button
                 key={tile.uid}
                 type="button"
+                whileTap={isMatched ? undefined : { scale: 0.95 }}
                 disabled={isMatched}
                 onClick={() => handleTileClick(tile)}
-                className={`flex min-h-[112px] flex-col items-center justify-center rounded-2xl border p-4 text-center transition-all cursor-pointer ${tileClass}`}
+                className={`flex min-h-[104px] sm:min-h-[116px] flex-col items-center justify-center rounded-3xl border-2 p-3.5 text-center transition-all cursor-pointer ${tileClass}`}
               >
                 <span
                   className={
                     tile.kind === 'hanzi'
-                      ? 'font-hanzi text-3xl font-bold text-stone-900'
-                      : 'text-sm sm:text-base font-bold text-stone-800'
+                      ? 'font-hanzi text-2xl sm:text-3xl font-bold text-[var(--text-main)]'
+                      : 'text-xs sm:text-sm font-extrabold text-[var(--text-main)]'
                   }
                 >
                   {tile.primaryText}
                 </span>
                 {tile.subText ? (
-                  <span className="mt-1.5 text-xs font-medium text-stone-400">
+                  <span className="mt-1 text-[11px] font-medium text-[var(--text-muted)]">
                     {tile.subText}
                   </span>
                 ) : null}
-              </button>
+              </motion.button>
             );
           })}
         </div>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { motion } from 'framer-motion';
 import { ArrowRight, CheckCircle2, XCircle, RotateCcw, Trophy } from 'lucide-react';
 import { TONE_QUESTIONS } from '../../data/challenges';
 import { useLearningStore } from '../../store/useLearningStore';
@@ -61,27 +62,28 @@ export function ToneMasterGame() {
   if (finished) {
     const pct = Math.round((correctCount / questions.length) * 100);
     return (
-      <div className="mx-auto max-w-lg rounded-3xl border border-stone-200 bg-white p-8 text-center shadow-xs space-y-5">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-2xl bg-indigo-100 text-indigo-700">
-          <Trophy size={32} strokeWidth={1.5} />
+      <div className="mx-auto max-w-lg rounded-[2rem] kawaii-card p-8 text-center space-y-5">
+        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-gradient-to-br from-pink-500 to-fuchsia-500 text-white shadow-md">
+          <Trophy size={30} strokeWidth={1.75} />
         </div>
         <div>
-          <p className="font-hanzi text-lg font-bold text-indigo-700">声调大师！</p>
-          <h2 className="mt-1 text-2xl font-extrabold text-stone-900">
+          <p className="font-hanzi text-lg font-bold text-[var(--accent)]">声调大师！</p>
+          <h2 className="mt-1 text-2xl font-extrabold text-[var(--text-main)]">
             Hoàn thành luyện 4 Thanh Điệu!
           </h2>
-          <p className="mt-1 text-sm text-stone-500">
-            Bạn nhận diện chính xác <strong className="text-stone-900">{correctCount}/{questions.length}</strong> thanh điệu ({pct}%).
+          <p className="mt-1 text-sm text-[var(--text-muted)]">
+            Bạn nhận diện đúng <strong className="text-[var(--text-main)]">{correctCount}/{questions.length}</strong> thanh điệu ({pct}%).
           </p>
         </div>
-        <button
+        <motion.button
           type="button"
+          whileTap={{ scale: 0.95 }}
           onClick={handleRestart}
-          className="inline-flex items-center gap-2 rounded-xl bg-indigo-700 px-6 py-3 text-sm font-semibold text-white hover:bg-indigo-800 cursor-pointer"
+          className="inline-flex items-center gap-2 rounded-2xl bg-gradient-to-r from-pink-500 to-fuchsia-500 px-6 py-3 text-sm font-bold text-white shadow-md cursor-pointer"
         >
-          <RotateCcw size={16} strokeWidth={1.5} />
+          <RotateCcw size={16} strokeWidth={1.75} />
           <span>Luyện vòng mới</span>
-        </button>
+        </motion.button>
       </div>
     );
   }
@@ -91,29 +93,27 @@ export function ToneMasterGame() {
   const isCorrect = selectedTone === current.correctTone;
 
   return (
-    <div className="mx-auto max-w-3xl space-y-6 pb-12">
+    <div className="mx-auto max-w-3xl space-y-5">
       <div>
-        <h1 className="text-2xl font-bold text-stone-900">
-          Luyện 4 Thanh Điệu <span className="font-hanzi text-red-700">声调大师</span>
+        <h1 className="text-xl sm:text-2xl font-extrabold text-[var(--text-main)]">
+          Luyện 4 Thanh Điệu <span className="font-hanzi text-[var(--accent)]">声调大师</span>
         </h1>
-        <p className="text-sm text-stone-500">
-          Nghe phát âm và chọn đúng thanh điệu (1, 2, 3 hoặc 4). Thanh điệu quyết định nghĩa của từ trong tiếng Trung!
+        <p className="text-xs sm:text-sm text-[var(--text-muted)]">
+          Nghe phát âm và chọn đúng Thanh 1, 2, 3 hoặc 4 theo biểu đồ cao độ.
         </p>
       </div>
 
-      {/* Progress */}
-      <div className="flex items-center justify-between text-xs font-semibold text-stone-500">
+      <div className="flex items-center justify-between text-xs font-bold text-[var(--text-muted)]">
         <span>
-          Câu <strong className="text-stone-900">{index + 1}</strong> / {questions.length}
+          Câu <strong className="text-[var(--text-main)]">{index + 1}</strong> / {questions.length}
         </span>
-        <span className="text-teal-700">Đúng: {correctCount}</span>
+        <span className="text-emerald-500">Đúng: {correctCount}</span>
       </div>
 
-      {/* Prompt Card */}
-      <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 text-center shadow-xs space-y-5">
-        <div className="space-y-2">
-          <p className="font-hanzi text-7xl font-bold text-stone-900">{current.hanzi}</p>
-          <p className="text-xl font-bold text-stone-400">
+      <div className="rounded-[2rem] kawaii-card p-5 sm:p-8 text-center space-y-5">
+        <div className="space-y-1.5">
+          <p className="font-hanzi text-7xl font-bold text-[var(--text-main)]">{current.hanzi}</p>
+          <p className="text-xl font-extrabold text-[var(--text-muted)]">
             {selectedTone !== null ? (
               <span className={TONE_STYLES[current.correctTone].textClass}>
                 {current.correctPinyin}
@@ -122,9 +122,9 @@ export function ToneMasterGame() {
               <span>{current.basePinyin} (?)</span>
             )}
           </p>
-          <p className="text-sm font-semibold text-stone-700">
+          <p className="text-sm font-bold text-[var(--text-main)]">
             {current.vietnamese}{' '}
-            <span className="font-normal text-stone-400">· Hán Việt: {current.hanViet}</span>
+            <span className="font-normal text-[var(--text-muted)]">· Hán Việt: {current.hanViet}</span>
           </p>
         </div>
 
@@ -132,85 +132,85 @@ export function ToneMasterGame() {
           <AudioButton text={current.hanzi} size="lg" showSlowOption label="Nghe phát âm" />
         </div>
 
-        {/* 4 Tone Buttons with SVG Pitch Contours */}
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 pt-2">
+        <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4 pt-1">
           {([1, 2, 3, 4] as const).map((tone) => {
             const style = TONE_STYLES[tone];
             const revealed = selectedTone !== null;
             const isTarget = tone === current.correctTone;
             const isPicked = tone === selectedTone;
 
-            let btnStyle = 'border-stone-200 bg-[#FAF7F2] hover:border-stone-400 hover:bg-white';
+            let btnStyle = 'border-[var(--border-card)] bg-[var(--bg-soft)] hover:border-[var(--border-strong)]';
             if (revealed) {
               if (isTarget) {
-                btnStyle = 'border-teal-500 bg-teal-50 ring-2 ring-teal-400/50';
+                btnStyle = 'border-emerald-500 bg-emerald-500/15 ring-2 ring-emerald-400/40';
               } else if (isPicked && !isTarget) {
-                btnStyle = 'border-red-400 bg-red-50';
+                btnStyle = 'border-rose-500 bg-rose-500/15';
               } else {
-                btnStyle = 'border-stone-200 bg-stone-50 opacity-50';
+                btnStyle = 'border-[var(--border-card)] bg-[var(--bg-soft)] opacity-45';
               }
             }
 
             return (
-              <button
+              <motion.button
                 key={tone}
                 type="button"
+                whileTap={revealed ? undefined : { scale: 0.95 }}
                 disabled={revealed}
                 onClick={() => handlePickTone(tone)}
-                className={`flex flex-col items-center rounded-2xl border p-4 transition-all cursor-pointer disabled:cursor-default ${btnStyle}`}
+                className={`flex flex-col items-center rounded-2xl border-2 p-3.5 transition-all cursor-pointer disabled:cursor-default ${btnStyle}`}
               >
-                <svg viewBox="0 0 60 48" className="h-10 w-14 overflow-visible">
+                <svg viewBox="0 0 60 48" className="h-9 w-12 overflow-visible">
                   <path
                     d={style.contourPath}
                     fill="none"
                     stroke="currentColor"
-                    strokeWidth="4"
+                    strokeWidth="4.5"
                     strokeLinecap="round"
                     className={style.textClass}
                   />
                 </svg>
-                <span className={`mt-1 text-base font-extrabold ${style.textClass}`}>
+                <span className={`mt-1 text-sm sm:text-base font-extrabold ${style.textClass}`}>
                   {style.shortLabel} ({style.mark})
                 </span>
-                <span className="mt-0.5 text-[11px] text-stone-500">
+                <span className="mt-0.5 text-[10px] text-[var(--text-muted)]">
                   {tone === 1 && 'Ngang cao'}
                   {tone === 2 && 'Đi lên'}
                   {tone === 3 && 'Xuống rồi lên'}
                   {tone === 4 && 'Xuống mạnh'}
                 </span>
-              </button>
+              </motion.button>
             );
           })}
         </div>
 
         {selectedTone !== null ? (
           <div
-            className={`flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl px-5 py-3.5 text-sm ${
+            className={`flex flex-col sm:flex-row items-center justify-between gap-3 rounded-2xl border px-4 py-3.5 text-xs sm:text-sm ${
               isCorrect
-                ? 'bg-teal-50 border border-teal-200 text-teal-900'
-                : 'bg-red-50 border border-red-200 text-red-900'
+                ? 'bg-emerald-500/12 border-emerald-400/40 text-[var(--text-main)]'
+                : 'bg-rose-500/12 border-rose-400/40 text-[var(--text-main)]'
             }`}
           >
-            <div className="inline-flex items-center gap-2 font-semibold">
+            <div className="inline-flex items-center gap-2 font-bold">
               {isCorrect ? (
-                <CheckCircle2 size={18} strokeWidth={1.5} className="text-teal-600" />
+                <CheckCircle2 size={18} strokeWidth={2} className="text-emerald-500 shrink-0" />
               ) : (
-                <XCircle size={18} strokeWidth={1.5} className="text-red-600" />
+                <XCircle size={18} strokeWidth={2} className="text-rose-500 shrink-0" />
               )}
               <span>
                 {isCorrect ? 'Chính xác! ' : 'Chưa đúng. '}
-                Đáp án: <strong>{current.hanzi} ({current.correctPinyin})</strong> —{' '}
-                {TONE_STYLES[current.correctTone].label}
+                Đáp án: <strong>{current.hanzi} ({current.correctPinyin})</strong>
               </span>
             </div>
-            <button
+            <motion.button
               type="button"
+              whileTap={{ scale: 0.95 }}
               onClick={handleNext}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-stone-900 px-4 py-2 text-xs font-semibold text-white hover:bg-stone-800 cursor-pointer"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 py-2 text-xs font-bold text-white cursor-pointer"
             >
               <span>Tiếp theo</span>
-              <ArrowRight size={15} strokeWidth={1.5} />
-            </button>
+              <ArrowRight size={14} strokeWidth={2} />
+            </motion.button>
           </div>
         ) : null}
       </div>

@@ -1,3 +1,5 @@
+import { useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Navbar } from './components/layout/Navbar';
 import { Dashboard } from './components/views/Dashboard';
 import { DictionaryView } from './components/views/DictionaryView';
@@ -11,6 +13,11 @@ import { useLearningStore } from './store/useLearningStore';
 
 export function App() {
   const activeMode = useLearningStore((s) => s.activeMode);
+  const theme = useLearningStore((s) => s.theme);
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', theme);
+  }, [theme]);
 
   const renderActiveView = () => {
     switch (activeMode) {
@@ -35,10 +42,23 @@ export function App() {
   };
 
   return (
-    <div className="min-h-screen bg-[#FAF7F2] text-stone-900 flex flex-col">
+    <div
+      data-theme={theme}
+      className="min-h-screen kawaii-bg text-[var(--text-main)] flex flex-col transition-colors duration-300"
+    >
       <Navbar />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 sm:px-6 sm:pt-8">
-        {renderActiveView()}
+      <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 pt-4 pb-24 sm:px-6 sm:pt-7 md:pb-12">
+        <AnimatePresence mode="wait">
+          <motion.div
+            key={activeMode}
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8 }}
+            transition={{ duration: 0.22, ease: 'easeOut' }}
+          >
+            {renderActiveView()}
+          </motion.div>
+        </AnimatePresence>
       </main>
     </div>
   );

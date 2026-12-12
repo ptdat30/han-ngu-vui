@@ -1,5 +1,5 @@
+import { motion } from 'framer-motion';
 import {
-  Flame,
   Sparkles,
   BookOpen,
   Layers,
@@ -12,6 +12,7 @@ import {
   Palette,
 } from 'lucide-react';
 import { getLevelInfo, useLearningStore } from '../../store/useLearningStore';
+import { ThemeMascot } from '../common/ThemeMascot';
 import type { GameModeId } from '../../types/chinese';
 
 interface NavItem {
@@ -32,106 +33,199 @@ const NAV_ITEMS: NavItem[] = [
   { id: 'dictionary', label: 'Từ điển', hanzi: '词典', icon: BookOpen },
 ];
 
+const MOBILE_DOCK_ITEMS: NavItem[] = [
+  { id: 'dashboard', label: 'Trang chủ', hanzi: '主页', icon: LayoutGrid },
+  { id: 'flashcards', label: 'Thẻ nhớ', hanzi: '卡片', icon: Layers },
+  { id: 'quiz', label: 'Quiz', hanzi: '测验', icon: Zap },
+  { id: 'match', label: 'Ghép đôi', hanzi: '配对', icon: Grid2x2 },
+  { id: 'dictionary', label: 'Từ điển', hanzi: '词典', icon: BookOpen },
+];
+
 export function Navbar() {
   const activeMode = useLearningStore((s) => s.activeMode);
   const setActiveMode = useLearningStore((s) => s.setActiveMode);
+  const theme = useLearningStore((s) => s.theme);
+  const setTheme = useLearningStore((s) => s.setTheme);
   const xp = useLearningStore((s) => s.xp);
-  const streak = useLearningStore((s) => s.streak);
   const colorizeTones = useLearningStore((s) => s.colorizeTones);
   const toggleColorizeTones = useLearningStore((s) => s.toggleColorizeTones);
 
   const levelInfo = getLevelInfo(xp);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-stone-200/80 bg-[#FAF7F2]/90 backdrop-blur-md">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6">
-        <div className="flex h-16 items-center justify-between gap-4">
-          {/* Brand Logo with Chinese Seal aesthetic */}
-          <button
-            type="button"
-            onClick={() => setActiveMode('dashboard')}
-            className="flex items-center gap-3 text-left group cursor-pointer"
-          >
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-red-700 text-white shadow-sm transition-transform group-hover:scale-105">
-              <span className="font-hanzi-serif text-xl font-bold leading-none">汉</span>
-            </div>
-            <div>
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-base font-extrabold tracking-tight text-stone-900">
-                  Hán Ngữ Vui
-                </span>
-                <span className="hidden sm:inline font-hanzi text-xs font-medium text-red-700">
-                  汉语乐学
-                </span>
-              </div>
-              <p className="text-[11px] text-stone-500">
-                Hán tự · Pinyin · Tiếng Việt
-              </p>
-            </div>
-          </button>
-
-          {/* Right Status Badges */}
-          <div className="flex items-center gap-2 sm:gap-3">
-            <button
+    <>
+      <header
+        className="sticky top-0 z-40 border-b border-[var(--border-card)] backdrop-blur-xl transition-colors duration-300"
+        style={{ backgroundColor: 'var(--header-bg)' }}
+      >
+        <div className="mx-auto max-w-6xl px-3.5 sm:px-6">
+          <div className="flex h-15 sm:h-16 items-center justify-between gap-2">
+            {/* Brand Logo with Mascot */}
+            <motion.button
               type="button"
-              onClick={toggleColorizeTones}
-              title="Bật/Tắt tô màu theo 4 thanh điệu"
-              className={`hidden md:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-medium transition-colors cursor-pointer ${
-                colorizeTones
-                  ? 'border-teal-200 bg-teal-50 text-teal-800'
-                  : 'border-stone-200 bg-white text-stone-600 hover:bg-stone-50'
-              }`}
+              whileTap={{ scale: 0.96 }}
+              onClick={() => setActiveMode('dashboard')}
+              className="flex items-center gap-2.5 text-left cursor-pointer"
             >
-              <Palette size={14} strokeWidth={1.5} />
-              <span>Màu thanh điệu: {colorizeTones ? 'Bật' : 'Tắt'}</span>
-            </button>
+              <div className="flex h-10 w-10 items-center justify-center rounded-2xl border border-[var(--border-strong)] bg-[var(--bg-card)] shadow-xs">
+                <ThemeMascot theme={theme} size={34} />
+              </div>
+              <div>
+                <div className="flex items-baseline gap-1.5">
+                  <span className="text-sm sm:text-base font-extrabold tracking-tight text-[var(--text-main)]">
+                    Hán Ngữ Vui
+                  </span>
+                  <span className="hidden sm:inline font-hanzi text-xs font-bold text-[var(--accent)]">
+                    汉语乐学
+                  </span>
+                </div>
+                <p className="text-[10px] sm:text-[11px] font-medium text-[var(--text-muted)]">
+                  Boya 1 · {theme === 'kitty' ? 'Hello Kitty' : 'Kuromi'}
+                </p>
+              </div>
+            </motion.button>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-amber-200 bg-amber-50 px-3 py-1.5 text-xs font-semibold text-amber-800">
-              <Flame size={15} strokeWidth={1.5} className="text-amber-600" />
-              <span>{streak} ngày</span>
-            </div>
+            {/* Right Controls: Theme Switcher + XP */}
+            <div className="flex items-center gap-1.5 sm:gap-2.5">
+              {/* Hello Kitty / Kuromi Switcher */}
+              <div className="inline-flex items-center rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] p-0.5 shadow-2xs">
+                <button
+                  type="button"
+                  onClick={() => setTheme('kitty')}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                    theme === 'kitty'
+                      ? 'bg-pink-500 text-white shadow-xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                  }`}
+                >
+                  <span>🎀</span>
+                  <span className="hidden xs:inline sm:inline">Kitty</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setTheme('kuromi')}
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                    theme === 'kuromi'
+                      ? 'bg-fuchsia-600 text-white shadow-xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                  }`}
+                >
+                  <span>😈</span>
+                  <span className="hidden xs:inline sm:inline">Kuromi</span>
+                </button>
+              </div>
 
-            <div className="inline-flex items-center gap-1.5 rounded-full border border-red-200 bg-white px-3 py-1.5 text-xs font-semibold text-stone-800 shadow-2xs">
-              <Sparkles size={15} strokeWidth={1.5} className="text-red-600" />
-              <span>{xp} XP</span>
-              <span className="hidden sm:inline text-stone-400">·</span>
-              <span className="hidden sm:inline text-red-700">
-                Lv.{levelInfo.level}
-              </span>
+              <button
+                type="button"
+                onClick={toggleColorizeTones}
+                title="Bật/Tắt tô màu 4 thanh điệu"
+                className={`hidden md:inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                  colorizeTones
+                    ? 'border-[var(--border-strong)] bg-[var(--accent-soft)] text-[var(--accent-text)]'
+                    : 'border-[var(--border-card)] bg-[var(--bg-card)] text-[var(--text-muted)]'
+                }`}
+              >
+                <Palette size={14} strokeWidth={1.5} />
+                <span>Màu thanh: {colorizeTones ? 'Bật' : 'Tắt'}</span>
+              </button>
+
+              <div className="inline-flex items-center gap-1 rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] px-2.5 py-1 text-[11px] sm:text-xs font-bold text-[var(--text-main)] shadow-2xs">
+                <Sparkles size={13} strokeWidth={1.75} className="text-[var(--accent)]" />
+                <span>{xp}</span>
+                <span className="hidden sm:inline text-[var(--text-muted)]">XP</span>
+                <span className="text-[var(--accent)]">· Lv.{levelInfo.level}</span>
+              </div>
             </div>
           </div>
-        </div>
 
-        {/* Mode Navigation Tabs */}
-        <nav className="-mb-px flex items-center gap-1 overflow-x-auto pb-2 pt-1 no-scrollbar">
-          {NAV_ITEMS.map((item) => {
+          {/* Desktop & Tablet Horizontal Pill Nav */}
+          <nav className="hidden md:flex items-center gap-1.5 overflow-x-auto pb-2.5 pt-0.5 no-scrollbar">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeMode === item.id;
+              return (
+                <motion.button
+                  key={item.id}
+                  type="button"
+                  whileTap={{ scale: 0.96 }}
+                  onClick={() => setActiveMode(item.id)}
+                  className={`relative inline-flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-bold transition-all cursor-pointer ${
+                    active
+                      ? 'bg-[var(--accent)] text-white shadow-sm'
+                      : 'text-[var(--text-muted)] hover:bg-[var(--bg-soft)] hover:text-[var(--text-main)]'
+                  }`}
+                >
+                  <Icon size={15} strokeWidth={1.75} />
+                  <span>{item.label}</span>
+                  <span
+                    className={`hidden lg:inline font-hanzi text-[11px] font-medium ${
+                      active ? 'text-white/85' : 'opacity-65'
+                    }`}
+                  >
+                    {item.hanzi}
+                  </span>
+                </motion.button>
+              );
+            })}
+          </nav>
+
+          {/* Mobile Quick Pill Bar for extra games (Thanh điệu, Ghép câu, Tập viết) */}
+          <nav className="flex md:hidden items-center gap-1.5 overflow-x-auto pb-2 pt-0.5 no-scrollbar">
+            {NAV_ITEMS.map((item) => {
+              const Icon = item.icon;
+              const active = activeMode === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setActiveMode(item.id)}
+                  className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-[11px] font-bold transition-all cursor-pointer border ${
+                    active
+                      ? 'bg-[var(--accent)] text-white border-transparent shadow-xs'
+                      : 'bg-[var(--bg-card)] text-[var(--text-muted)] border-[var(--border-card)]'
+                  }`}
+                >
+                  <Icon size={13} strokeWidth={1.75} />
+                  <span>{item.label}</span>
+                </button>
+              );
+            })}
+          </nav>
+        </div>
+      </header>
+
+      {/* Mobile Native-Style Bottom Navigation Bar */}
+      <nav
+        className="fixed bottom-0 inset-x-0 z-50 md:hidden border-t border-[var(--border-card)] backdrop-blur-xl px-2 pt-1.5 pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+        style={{ backgroundColor: 'var(--header-bg)' }}
+      >
+        <div className="mx-auto flex max-w-md items-center justify-around">
+          {MOBILE_DOCK_ITEMS.map((item) => {
             const Icon = item.icon;
             const active = activeMode === item.id;
             return (
-              <button
+              <motion.button
                 key={item.id}
                 type="button"
+                whileTap={{ scale: 0.9 }}
                 onClick={() => setActiveMode(item.id)}
-                className={`inline-flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-xs sm:text-sm font-medium transition-all cursor-pointer ${
-                  active
-                    ? 'bg-stone-900 text-white shadow-sm'
-                    : 'text-stone-600 hover:bg-stone-200/60 hover:text-stone-900'
+                className={`flex flex-col items-center gap-0.5 rounded-2xl px-3 py-1.5 transition-colors cursor-pointer ${
+                  active ? 'text-[var(--accent)]' : 'text-[var(--text-muted)]'
                 }`}
               >
-                <Icon size={16} strokeWidth={1.5} />
-                <span>{item.label}</span>
-                <span
-                  className={`hidden lg:inline font-hanzi text-xs ${
-                    active ? 'text-stone-300' : 'text-stone-400'
+                <div
+                  className={`flex h-8 w-12 items-center justify-center rounded-full transition-all ${
+                    active ? 'bg-[var(--accent-soft)]' : 'bg-transparent'
                   }`}
                 >
-                  {item.hanzi}
-                </span>
-              </button>
+                  <Icon size={19} strokeWidth={active ? 2 : 1.5} />
+                </div>
+                <span className="text-[10px] font-bold">{item.label}</span>
+              </motion.button>
             );
           })}
-        </nav>
-      </div>
-    </header>
+        </div>
+      </nav>
+    </>
   );
 }

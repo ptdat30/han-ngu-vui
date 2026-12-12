@@ -1,11 +1,79 @@
 @import "tailwindcss";
 
+:root,
+[data-theme='kitty'] {
+  --bg-page: #FFF5F8;
+  --bg-dot: rgba(244, 114, 182, 0.16);
+  --bg-card: #FFFFFF;
+  --bg-soft: #FFF0F6;
+  --bg-soft-hover: #FCE7F3;
+  --border-card: #FBCFE8;
+  --border-strong: #F472B6;
+  --accent: #EC4899;
+  --accent-hover: #DB2777;
+  --accent-soft: #FCE7F3;
+  --accent-text: #BE185D;
+  --accent-secondary: #FB7185;
+  --text-main: #4A192C;
+  --text-muted: #9D6B7D;
+  --shadow-kawaii: 0 10px 30px -12px rgba(236, 72, 153, 0.22);
+  --header-bg: rgba(255, 245, 248, 0.88);
+  --grid-line: rgba(236, 72, 153, 0.22);
+}
+
+[data-theme='kuromi'] {
+  --bg-page: #1A1026;
+  --bg-dot: rgba(244, 114, 182, 0.14);
+  --bg-card: #261838;
+  --bg-soft: #32204A;
+  --bg-soft-hover: #3F285C;
+  --border-card: #4C2F6E;
+  --border-strong: #C084FC;
+  --accent: #E879F9;
+  --accent-hover: #D946EF;
+  --accent-soft: #3D1F5C;
+  --accent-text: #F9A8D4;
+  --accent-secondary: #F472B6;
+  --text-main: #FDF2F8;
+  --text-muted: #C4A7D6;
+  --shadow-kawaii: 0 12px 34px -10px rgba(217, 70, 239, 0.28);
+  --header-bg: rgba(26, 16, 38, 0.88);
+  --grid-line: rgba(232, 121, 249, 0.28);
+}
+
 @layer base {
+  html {
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+  }
+
   body {
     font-family: 'Be Vietnam Pro', system-ui, -apple-system, sans-serif;
-    background-color: #FAF7F2;
-    color: #1C1917;
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    transition: background-color 0.35s ease, color 0.35s ease;
   }
+}
+
+.kawaii-bg {
+  background-color: var(--bg-page);
+  background-image:
+    radial-gradient(var(--bg-dot) 1.5px, transparent 1.5px),
+    radial-gradient(circle at 12% 10%, rgba(244, 114, 182, 0.14), transparent 36%),
+    radial-gradient(circle at 88% 18%, rgba(192, 132, 252, 0.14), transparent 38%);
+  background-size: 24px 24px, 100% 100%, 100% 100%;
+}
+
+.kawaii-card {
+  background-color: var(--bg-card);
+  border: 1.5px solid var(--border-card);
+  box-shadow: var(--shadow-kawaii);
+  transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease, box-shadow 0.25s ease;
+}
+
+.kawaii-soft {
+  background-color: var(--bg-soft);
+  border: 1px solid var(--border-card);
 }
 
 .font-hanzi {
@@ -18,7 +86,7 @@
 
 /* 3D Flashcard Flip Utilities */
 .perspective-1000 {
-  perspective: 1000px;
+  perspective: 1200px;
 }
 
 .transform-style-3d {
@@ -36,14 +104,22 @@
 
 /* Mi-zi-ge calligraphy grid for writing practice */
 .mizige-grid {
-  background-color: #FFFDF9;
+  background-color: #FFFDFB;
   background-image:
-    linear-gradient(to right, rgba(217, 56, 30, 0.18) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(217, 56, 30, 0.18) 1px, transparent 1px),
-    linear-gradient(45deg, transparent 49.6%, rgba(217, 56, 30, 0.14) 49.8%, rgba(217, 56, 30, 0.14) 50.2%, transparent 50.4%),
-    linear-gradient(-45deg, transparent 49.6%, rgba(217, 56, 30, 0.14) 49.8%, rgba(217, 56, 30, 0.14) 50.2%, transparent 50.4%);
+    linear-gradient(to right, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(to bottom, var(--grid-line) 1px, transparent 1px),
+    linear-gradient(45deg, transparent 49.6%, var(--grid-line) 49.8%, var(--grid-line) 50.2%, transparent 50.4%),
+    linear-gradient(-45deg, transparent 49.6%, var(--grid-line) 49.8%, var(--grid-line) 50.2%, transparent 50.4%);
   background-size: 50% 100%, 100% 50%, 100% 100%, 100% 100%;
   background-position: center center;
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 /* Subtle custom scrollbar */
@@ -55,9 +131,6 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #D6D3D1;
+  background: var(--border-strong);
   border-radius: 9999px;
-}
-::-webkit-scrollbar-thumb:hover {
-  background: #A8A29E;
 }
