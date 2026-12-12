@@ -5,8 +5,6 @@ import {
   RotateCw,
   Shuffle,
   CheckCircle2,
-  Eye,
-  EyeOff,
   Sparkles,
 } from 'lucide-react';
 import { VOCABULARY } from '../../data/vocabulary';
@@ -28,8 +26,6 @@ export function FlashcardsGame() {
   const markMastered = useLearningStore((s) => s.markMastered);
   const addXp = useLearningStore((s) => s.addXp);
   const colorizeTones = useLearningStore((s) => s.colorizeTones);
-  const showPinyin = useLearningStore((s) => s.showPinyin);
-  const toggleShowPinyin = useLearningStore((s) => s.toggleShowPinyin);
 
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
@@ -116,15 +112,6 @@ export function FlashcardsGame() {
         <div className="flex items-center gap-2">
           <button
             type="button"
-            onClick={toggleShowPinyin}
-            className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
-          >
-            {showPinyin ? <Eye size={15} strokeWidth={1.5} /> : <EyeOff size={15} strokeWidth={1.5} />}
-            <span>Pinyin mặt trước: {showPinyin ? 'Hiện' : 'Ẩn'}</span>
-          </button>
-
-          <button
-            type="button"
             onClick={() => setShuffleSeed((s) => s + 1)}
             className="inline-flex items-center gap-1.5 rounded-xl border border-stone-200 bg-white px-3 py-2 text-xs font-semibold text-stone-700 hover:bg-stone-50 cursor-pointer"
           >
@@ -172,27 +159,18 @@ export function FlashcardsGame() {
               <AudioButton text={currentWord.hanzi} showSlowOption label="Nghe" />
             </div>
 
-            <div className="flex flex-col items-center text-center space-y-4">
+            <div className="flex flex-col items-center text-center">
               <HanziDisplay
                 hanzi={currentWord.hanzi}
                 tones={currentWord.tones}
                 colorize={colorizeTones}
                 className="text-6xl sm:text-7xl"
               />
-              {showPinyin ? (
-                <p className="text-2xl font-semibold text-red-700 tracking-wide">
-                  {currentWord.pinyin}
-                </p>
-              ) : (
-                <p className="text-xs italic text-stone-400">
-                  (Pinyin đang ẩn để thử trí nhớ)
-                </p>
-              )}
             </div>
 
             <div className="flex items-center gap-2 text-xs font-medium text-stone-400">
               <RotateCw size={14} strokeWidth={1.5} />
-              <span>Nhấn vào thẻ để xem nghĩa Tiếng Việt & ví dụ</span>
+              <span>Nhấn vào thẻ để xem Pinyin, nghĩa Tiếng Việt & ví dụ</span>
             </div>
           </div>
 
