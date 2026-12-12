@@ -8,7 +8,7 @@ import { TopicFilterBar } from '../common/TopicFilterBar';
 
 export function DictionaryView() {
   const [query, setQuery] = useState('');
-  const [hskFilter, setHskFilter] = useState<'all' | 1 | 2>('all');
+  const [unitFilter, setUnitFilter] = useState<'all' | 1 | 2 | 3>('all');
   const [onlyMastered, setOnlyMastered] = useState(false);
 
   const selectedTopic = useLearningStore((s) => s.selectedTopic);
@@ -21,7 +21,9 @@ export function DictionaryView() {
 
     return VOCABULARY.filter((word) => {
       if (selectedTopic !== 'all' && word.category !== selectedTopic) return false;
-      if (hskFilter !== 'all' && word.hskLevel !== hskFilter) return false;
+      if (unitFilter === 1 && word.lessonNumber > 5) return false;
+      if (unitFilter === 2 && (word.lessonNumber < 6 || word.lessonNumber > 10)) return false;
+      if (unitFilter === 3 && word.lessonNumber < 11) return false;
       if (onlyMastered && !masteredIds.includes(word.id)) return false;
 
       if (!normalized) return true;
@@ -33,7 +35,7 @@ export function DictionaryView() {
         word.hanViet.toLowerCase().includes(normalized)
       );
     });
-  }, [query, selectedTopic, hskFilter, onlyMastered, masteredIds]);
+  }, [query, selectedTopic, unitFilter, onlyMastered, masteredIds]);
 
   const getTopicName = (id: string) =>
     TOPICS.find((t) => t.id === id)?.name ?? id;
@@ -76,18 +78,25 @@ export function DictionaryView() {
           <div className="flex flex-wrap items-center gap-2">
             <div className="inline-flex items-center gap-1 rounded-xl border border-stone-200 bg-stone-50 p-1">
               <Filter size={14} strokeWidth={1.5} className="ml-2 text-stone-400" />
-              {(['all', 1, 2] as const).map((lvl) => (
+              {(
+                [
+                  { id: 'all', label: 'Tất cả' },
+                  { id: 1, label: 'Bài 1–5' },
+                  { id: 2, label: 'Bài 6–10' },
+                  { id: 3, label: 'Bài 11–15' },
+                ] as const
+              ).map((unit) => (
                 <button
-                  key={String(lvl)}
+                  key={String(unit.id)}
                   type="button"
-                  onClick={() => setHskFilter(lvl)}
+                  onClick={() => setUnitFilter(unit.id)}
                   className={`rounded-lg px-2.5 py-1 text-xs font-semibold transition-colors cursor-pointer ${
-                    hskFilter === lvl
+                    unitFilter === unit.id
                       ? 'bg-stone-900 text-white'
                       : 'text-stone-600 hover:text-stone-900'
                   }`}
                 >
-                  {lvl === 'all' ? 'Mọi HSK' : `HSK ${lvl}`}
+                  {unit.label}
                 </button>
               ))}
             </div>
@@ -140,7 +149,7 @@ export function DictionaryView() {
                         {word.pinyin}
                       </span>
                       <span className="rounded-md bg-stone-100 px-1.5 py-0.5 text-[11px] font-medium text-stone-600">
-                        HSK {word.hskLevel}
+                        Bài {word.lessonNumber}
                       </span>
                     </div>
                     <p className="text-base font-bold text-stone-900">{word.vietnamese}</p>

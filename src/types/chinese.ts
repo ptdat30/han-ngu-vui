@@ -1,11 +1,19 @@
 export type TopicId =
-  | 'greetings'
-  | 'numbers'
-  | 'family'
-  | 'food'
-  | 'travel'
-  | 'verbs'
-  | 'adjectives';
+  | 'lesson1'
+  | 'lesson2'
+  | 'lesson3'
+  | 'lesson4'
+  | 'lesson5'
+  | 'lesson6'
+  | 'lesson7'
+  | 'lesson8'
+  | 'lesson9'
+  | 'lesson10'
+  | 'lesson11'
+  | 'lesson12'
+  | 'lesson13'
+  | 'lesson14'
+  | 'lesson15';
 
 export type GameModeId =
   | 'dashboard'
@@ -28,28 +36,31 @@ export interface VocabWord {
   hanzi: string;
   pinyin: string;
   pinyinPlain: string;
-  /** Primary tone number (1-4, 5 for neutral) of the first/key syllable */
+  /** Tone numbers (1-4, 5 for neutral) per Hanzi character */
   tones: number[];
   vietnamese: string;
   hanViet: string;
   category: TopicId;
-  hskLevel: 1 | 2;
+  lessonNumber: number;
   example: ExampleSentence;
 }
 
 export interface TopicMeta {
   id: TopicId;
+  lessonNumber: number;
+  shortName: string;
   name: string;
   hanzi: string;
   pinyin: string;
   description: string;
-  colorClass: string;
+  unit: 1 | 2 | 3;
   badgeClass: string;
 }
 
 export interface SentenceChallenge {
   id: string;
   category: TopicId;
+  lessonNumber: number;
   vietnamese: string;
   hanziTokens: string[];
   pinyinTokens: string[];

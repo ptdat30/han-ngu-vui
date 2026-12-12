@@ -11,8 +11,6 @@ interface LearningState {
   bestMatchTimeSec: number | null;
   masteredIds: string[];
   colorizeTones: boolean;
-  showPinyin: boolean;
-  showHanViet: boolean;
 
   setActiveMode: (mode: GameModeId) => void;
   setSelectedTopic: (topic: TopicId | 'all') => void;
@@ -22,8 +20,6 @@ interface LearningState {
   updateBestQuizScore: (score: number) => void;
   updateBestMatchTime: (seconds: number) => void;
   toggleColorizeTones: () => void;
-  toggleShowPinyin: () => void;
-  toggleShowHanViet: () => void;
   resetProgress: () => void;
 }
 
@@ -38,8 +34,6 @@ export const useLearningStore = create<LearningState>()(
       bestMatchTimeSec: null,
       masteredIds: [],
       colorizeTones: true,
-      showPinyin: true,
-      showHanViet: true,
 
       setActiveMode: (mode) => set({ activeMode: mode }),
       setSelectedTopic: (topic) => set({ selectedTopic: topic }),
@@ -75,10 +69,6 @@ export const useLearningStore = create<LearningState>()(
         })),
       toggleColorizeTones: () =>
         set((state) => ({ colorizeTones: !state.colorizeTones })),
-      toggleShowPinyin: () =>
-        set((state) => ({ showPinyin: !state.showPinyin })),
-      toggleShowHanViet: () =>
-        set((state) => ({ showHanViet: !state.showHanViet })),
       resetProgress: () =>
         set({
           xp: 0,
@@ -89,7 +79,7 @@ export const useLearningStore = create<LearningState>()(
         }),
     }),
     {
-      name: 'han-ngu-vui-progress-v1',
+      name: 'han-ngu-vui-boya1-v2',
     }
   )
 );
@@ -107,7 +97,7 @@ export function getLevelInfo(xp: number): {
     { min: 400, title: 'Thành thạo', hanziTitle: '熟练' },
     { min: 800, title: 'Tinh thông', hanziTitle: '精通' },
     { min: 1400, title: 'Cao thủ', hanziTitle: '高手' },
-    { min: 2200, title: 'Đại sư Hán Ngữ', hanziTitle: '大师' },
+    { min: 2200, title: 'Đại sư Boya', hanziTitle: '大师' },
   ];
 
   let currentIdx = 0;

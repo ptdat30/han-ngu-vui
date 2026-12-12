@@ -154,7 +154,7 @@ export function FlashcardsGame() {
           <div className="absolute inset-0 flex flex-col items-center justify-between rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 shadow-sm backface-hidden">
             <div className="flex w-full items-center justify-between">
               <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">
-                HSK {currentWord.hskLevel}
+                Boya 1 · Bài {currentWord.lessonNumber}
               </span>
               <AudioButton text={currentWord.hanzi} showSlowOption label="Nghe" />
             </div>

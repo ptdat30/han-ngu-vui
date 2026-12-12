@@ -124,8 +124,8 @@ export function Dashboard() {
 
         <div className="relative z-10 grid gap-8 lg:grid-cols-12 lg:items-center">
           <div className="lg:col-span-7 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-red-50 px-3.5 py-1 text-xs font-semibold text-red-700">
-              <span>HSK 1 & HSK 2</span>
+            <div className="inline-flex items-center gap-2 rounded-full border border-emerald-200 bg-emerald-50 px-3.5 py-1 text-xs font-semibold text-emerald-800">
+              <span>Giáo trình Hán ngữ BOYA · Sơ cấp Tập 1 (Bài 1–15)</span>
               <span>·</span>
               <span>{totalWords} từ vựng chuẩn có phát âm</span>
             </div>
@@ -325,18 +325,18 @@ export function Dashboard() {
         </div>
       </section>
 
-      {/* Topic Decks */}
+      {/* Boya 1 Lesson Decks (Bài 1 - Bài 15) */}
       <section className="space-y-4">
         <div>
           <h2 className="text-xl sm:text-2xl font-bold text-stone-900">
-            Chủ đề từ vựng thực tế
+            Giáo trình Hán ngữ Boya Sơ cấp 1 (Bài 1 – Bài 15)
           </h2>
           <p className="text-sm text-stone-500">
-            Nhấn vào một chủ đề để bắt đầu học thẻ nhớ theo đúng nhóm từ bạn quan tâm.
+            博雅汉语·初级起步篇 I (Phiên bản thứ 2) — Chọn một bài học để luyện thẻ nhớ và trò chơi theo đúng tiến trình sách.
           </p>
         </div>
 
-        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
           {TOPICS.map((topic) => {
             const topicWords = VOCABULARY.filter((w) => w.category === topic.id);
             const topicMastered = topicWords.filter((w) => masteredIds.includes(w.id)).length;
@@ -350,13 +350,13 @@ export function Dashboard() {
                 className="group rounded-2xl border border-stone-200/90 bg-white p-4 text-left transition-all hover:border-red-300 hover:shadow-sm cursor-pointer"
               >
                 <div className="flex items-start justify-between gap-2">
-                  <span className="font-hanzi text-2xl font-bold text-stone-900 group-hover:text-red-700 transition-colors">
+                  <span className="font-hanzi text-xl font-bold text-stone-900 group-hover:text-red-700 transition-colors">
                     {topic.hanzi}
                   </span>
                   <span
-                    className={`rounded-full border px-2 py-0.5 text-[11px] font-medium ${topic.badgeClass}`}
+                    className={`shrink-0 rounded-full border px-2 py-0.5 text-[11px] font-medium ${topic.badgeClass}`}
                   >
-                    {topicWords.length} từ
+                    {topic.shortName} · {topicWords.length} từ
                   </span>
                 </div>
                 <p className="mt-1 text-xs font-medium text-stone-400">{topic.pinyin}</p>

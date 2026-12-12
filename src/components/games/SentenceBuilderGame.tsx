@@ -153,7 +153,8 @@ export function SentenceBuilderGame() {
         <div className="rounded-3xl border border-stone-200 bg-white p-6 sm:p-8 shadow-xs space-y-6">
           <div className="flex items-center justify-between text-xs font-semibold text-stone-500">
             <span>
-              Câu {sentenceIdx + 1} / {SENTENCE_CHALLENGES.length}
+              Câu {sentenceIdx + 1} / {SENTENCE_CHALLENGES.length} ·{' '}
+              <strong className="text-red-700">Boya 1 — Bài {currentSentence.lessonNumber}</strong>
             </span>
             <AudioButton text={currentSentence.fullHanzi} size="sm" label="Nghe gợi ý" />
           </div>
