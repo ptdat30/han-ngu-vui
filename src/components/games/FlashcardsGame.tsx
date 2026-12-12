@@ -7,12 +7,14 @@ import {
   CheckCircle2,
   Sparkles,
   ArrowLeftRight,
+  BookOpenCheck,
 } from 'lucide-react';
 import { VOCABULARY } from '../../data/vocabulary';
 import { useLearningStore } from '../../store/useLearningStore';
 import { AudioButton } from '../common/AudioButton';
 import { HanziDisplay } from '../common/HanziDisplay';
 import { TopicFilterBar } from '../common/TopicFilterBar';
+import { RadicalBreakdownPanel } from './RadicalBreakdownPanel';
 import { speakChinese } from '../../utils/speech';
 
 // Step-by-step plan:
@@ -31,6 +33,7 @@ export function FlashcardsGame() {
   const colorizeTones = useLearningStore((s) => s.colorizeTones);
 
   const [direction, setDirection] = useState<FlashcardDirection>('zh-to-vi');
+  const [showRadicals, setShowRadicals] = useState(true);
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -154,6 +157,19 @@ export function FlashcardsGame() {
               <span>Việt → Trung</span>
             </button>
           </div>
+
+          <button
+            type="button"
+            onClick={() => setShowRadicals((prev) => !prev)}
+            className={`inline-flex items-center gap-1.5 rounded-xl border px-3 py-2 text-xs font-semibold transition-colors cursor-pointer ${
+              showRadicals
+                ? 'border-amber-300 bg-amber-50 text-amber-900'
+                : 'border-stone-200 bg-white text-stone-700 hover:bg-stone-50'
+            }`}
+          >
+            <BookOpenCheck size={15} strokeWidth={1.5} />
+            <span>Bộ thủ: {showRadicals ? 'Bật' : 'Tắt'}</span>
+          </button>
 
           <button
             type="button"
@@ -321,6 +337,14 @@ export function FlashcardsGame() {
           </div>
         </div>
       </div>
+
+      {/* Radical Breakdown Panel */}
+      {showRadicals ? (
+        <RadicalBreakdownPanel
+          hanzi={currentWord.hanzi}
+          locked={direction === 'vi-to-zh' && !isFlipped}
+        />
+      ) : null}
 
       {/* Controls */}
       <div className="mx-auto flex max-w-2xl flex-wrap items-center justify-between gap-3">
