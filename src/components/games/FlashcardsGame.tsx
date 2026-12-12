@@ -6,6 +6,7 @@ import {
   Shuffle,
   CheckCircle2,
   Sparkles,
+  ArrowLeftRight,
 } from 'lucide-react';
 import { VOCABULARY } from '../../data/vocabulary';
 import { useLearningStore } from '../../store/useLearningStore';
@@ -19,6 +20,8 @@ import { speakChinese } from '../../utils/speech';
 // 2. Render a 3D flip card: front shows Hanzi + optional Pinyin + Audio; back shows Vietnamese, Han-Viet, Pinyin, and Example.
 // 3. Support keyboard navigation (Space/Enter to flip, ArrowLeft/ArrowRight to move) and XP gain on mastering words.
 
+type FlashcardDirection = 'zh-to-vi' | 'vi-to-zh';
+
 export function FlashcardsGame() {
   const selectedTopic = useLearningStore((s) => s.selectedTopic);
   const masteredIds = useLearningStore((s) => s.masteredIds);
@@ -27,6 +30,7 @@ export function FlashcardsGame() {
   const addXp = useLearningStore((s) => s.addXp);
   const colorizeTones = useLearningStore((s) => s.colorizeTones);
 
+  const [direction, setDirection] = useState<FlashcardDirection>('zh-to-vi');
   const [shuffleSeed, setShuffleSeed] = useState(0);
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isFlipped, setIsFlipped] = useState(false);
@@ -79,6 +83,21 @@ export function FlashcardsGame() {
 
   const isMastered = masteredIds.includes(currentWord.id);
 
+  const handleFlip = () => {
+    setIsFlipped((prev) => {
+      const next = !prev;
+      if (next && direction === 'vi-to-zh' && currentWord) {
+        speakChinese(currentWord.hanzi, false);
+      }
+      return next;
+    });
+  };
+
+  const handleChangeDirection = (nextDir: FlashcardDirection) => {
+    setDirection(nextDir);
+    setIsFlipped(false);
+  };
+
   const handleNext = () => {
     setIsFlipped(false);
     setCurrentIndex((prev) => (prev + 1) % deck.length);
@@ -109,7 +128,33 @@ export function FlashcardsGame() {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+          <div className="inline-flex rounded-xl border border-stone-200 bg-white p-1">
+            <button
+              type="button"
+              onClick={() => handleChangeDirection('zh-to-vi')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                direction === 'zh-to-vi'
+                  ? 'bg-stone-900 text-white'
+                  : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              <span>Trung → Việt</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => handleChangeDirection('vi-to-zh')}
+              className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors cursor-pointer ${
+                direction === 'vi-to-zh'
+                  ? 'bg-red-700 text-white'
+                  : 'text-stone-600 hover:text-stone-900'
+              }`}
+            >
+              <ArrowLeftRight size={13} strokeWidth={1.5} />
+              <span>Việt → Trung</span>
+            </button>
+          </div>
+
           <button
             type="button"
             onClick={() => setShuffleSeed((s) => s + 1)}
@@ -145,7 +190,7 @@ export function FlashcardsGame() {
       {/* 3D Flip Card */}
       <div className="perspective-1000 mx-auto max-w-2xl">
         <div
-          onClick={() => setIsFlipped((prev) => !prev)}
+          onClick={handleFlip}
           className={`relative h-[380px] sm:h-[400px] w-full cursor-pointer transition-transform duration-500 transform-style-3d ${
             isFlipped ? 'rotate-y-180' : ''
           }`}
@@ -156,54 +201,103 @@ export function FlashcardsGame() {
               <span className="rounded-full bg-stone-100 px-3 py-1 text-xs font-semibold text-stone-600">
                 Boya 1 · Bài {currentWord.lessonNumber}
               </span>
-              <AudioButton text={currentWord.hanzi} showSlowOption label="Nghe" />
+              {direction === 'zh-to-vi' ? (
+                <AudioButton text={currentWord.hanzi} showSlowOption label="Nghe" />
+              ) : (
+                <span className="rounded-full border border-red-200 bg-red-50 px-3 py-1 text-xs font-semibold text-red-700">
+                  Việt → Trung
+                </span>
+              )}
             </div>
 
-            <div className="flex flex-col items-center text-center">
-              <HanziDisplay
-                hanzi={currentWord.hanzi}
-                tones={currentWord.tones}
-                colorize={colorizeTones}
-                className="text-6xl sm:text-7xl"
-              />
-            </div>
+            {direction === 'zh-to-vi' ? (
+              <div className="flex flex-col items-center text-center">
+                <HanziDisplay
+                  hanzi={currentWord.hanzi}
+                  tones={currentWord.tones}
+                  colorize={colorizeTones}
+                  className="text-6xl sm:text-7xl"
+                />
+              </div>
+            ) : (
+              <div className="flex flex-col items-center text-center space-y-2 px-2">
+                <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                  Nghĩ sang tiếng Trung
+                </p>
+                <h2 className="text-3xl sm:text-4xl font-extrabold text-stone-900 leading-snug">
+                  {currentWord.vietnamese}
+                </h2>
+              </div>
+            )}
 
             <div className="flex items-center gap-2 text-xs font-medium text-stone-400">
               <RotateCw size={14} strokeWidth={1.5} />
-              <span>Nhấn vào thẻ để xem Pinyin, nghĩa Tiếng Việt & ví dụ</span>
+              <span>
+                {direction === 'zh-to-vi'
+                  ? 'Nhấn vào thẻ để xem Pinyin, nghĩa Tiếng Việt & ví dụ'
+                  : 'Nhấn vào thẻ để lật xem Hán tự, Pinyin & nghe phát âm'}
+              </span>
             </div>
           </div>
 
           {/* BACK FACE */}
           <div className="absolute inset-0 flex flex-col justify-between rounded-3xl border border-red-200 bg-[#FFFDF9] p-6 sm:p-8 shadow-sm backface-hidden rotate-y-180">
-            <div className="flex items-start justify-between gap-3">
-              <div>
-                <div className="flex items-baseline gap-2.5">
+            {direction === 'zh-to-vi' ? (
+              <>
+                <div className="flex items-start justify-between gap-3">
+                  <div>
+                    <div className="flex items-baseline gap-2.5">
+                      <HanziDisplay
+                        hanzi={currentWord.hanzi}
+                        tones={currentWord.tones}
+                        colorize={colorizeTones}
+                        className="text-3xl"
+                      />
+                      <span className="text-lg font-bold text-red-700">
+                        {currentWord.pinyin}
+                      </span>
+                    </div>
+                    <p className="mt-0.5 text-xs text-stone-500">
+                      Âm Hán Việt: <strong className="text-stone-700">{currentWord.hanViet}</strong>
+                    </p>
+                  </div>
+                  <AudioButton text={currentWord.hanzi} size="sm" />
+                </div>
+
+                <div className="text-center py-2">
+                  <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
+                    Nghĩa Tiếng Việt
+                  </p>
+                  <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-stone-900">
+                    {currentWord.vietnamese}
+                  </h2>
+                </div>
+              </>
+            ) : (
+              <>
+                <div className="flex items-center justify-between gap-3">
+                  <span className="text-xs font-semibold text-stone-500 truncate">
+                    {currentWord.vietnamese}
+                  </span>
+                  <AudioButton text={currentWord.hanzi} size="sm" showSlowOption label="Nghe" />
+                </div>
+
+                <div className="flex flex-col items-center text-center py-1 space-y-1.5">
                   <HanziDisplay
                     hanzi={currentWord.hanzi}
                     tones={currentWord.tones}
                     colorize={colorizeTones}
-                    className="text-3xl"
+                    className="text-5xl sm:text-6xl"
                   />
-                  <span className="text-lg font-bold text-red-700">
+                  <p className="text-xl sm:text-2xl font-bold text-red-700">
                     {currentWord.pinyin}
-                  </span>
+                  </p>
+                  <p className="text-xs text-stone-500">
+                    Âm Hán Việt: <strong className="text-stone-700">{currentWord.hanViet}</strong>
+                  </p>
                 </div>
-                <p className="mt-0.5 text-xs text-stone-500">
-                  Âm Hán Việt: <strong className="text-stone-700">{currentWord.hanViet}</strong>
-                </p>
-              </div>
-              <AudioButton text={currentWord.hanzi} size="sm" />
-            </div>
-
-            <div className="text-center py-2">
-              <p className="text-xs font-semibold uppercase tracking-wider text-stone-400">
-                Nghĩa Tiếng Việt
-              </p>
-              <h2 className="mt-1 text-3xl sm:text-4xl font-extrabold text-stone-900">
-                {currentWord.vietnamese}
-              </h2>
-            </div>
+              </>
+            )}
 
             <div
               onClick={(e) => {
