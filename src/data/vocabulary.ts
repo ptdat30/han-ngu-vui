@@ -1,6 +1,7 @@
 import type { TopicMeta, VocabWord } from '../types/chinese';
-import { BOYA_LESSONS_1_TO_8 } from './boyaLessons1to8';
-import { BOYA_LESSONS_9_TO_15 } from './boyaLessons9to15';
+import { BOYA_UNIT_1 } from './boyaUnit1';
+import { BOYA_UNIT_2 } from './boyaUnit2';
+import { BOYA_UNIT_3 } from './boyaUnit3';
 
 export const TOPICS: TopicMeta[] = [
   {
@@ -171,6 +172,7 @@ export const TOPICS: TopicMeta[] = [
 ];
 
 export const VOCABULARY: VocabWord[] = [
-  ...BOYA_LESSONS_1_TO_8,
-  ...BOYA_LESSONS_9_TO_15,
+  ...BOYA_UNIT_1,
+  ...BOYA_UNIT_2,
+  ...BOYA_UNIT_3,
 ];
