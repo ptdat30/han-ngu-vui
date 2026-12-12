@@ -10,6 +10,7 @@ import {
   PenTool,
   LayoutGrid,
   Palette,
+  Lock,
 } from 'lucide-react';
 import { getLevelInfo, useLearningStore } from '../../store/useLearningStore';
 import { ThemeMascot } from '../common/ThemeMascot';
@@ -45,7 +46,8 @@ export function Navbar() {
   const activeMode = useLearningStore((s) => s.activeMode);
   const setActiveMode = useLearningStore((s) => s.setActiveMode);
   const theme = useLearningStore((s) => s.theme);
-  const setTheme = useLearningStore((s) => s.setTheme);
+  const caUnlocked = useLearningStore((s) => s.caUnlocked);
+  const requestTheme = useLearningStore((s) => s.requestTheme);
   const xp = useLearningStore((s) => s.xp);
   const colorizeTones = useLearningStore((s) => s.colorizeTones);
   const toggleColorizeTones = useLearningStore((s) => s.toggleColorizeTones);
@@ -80,38 +82,52 @@ export function Navbar() {
                   </span>
                 </div>
                 <p className="text-[10px] sm:text-[11px] font-medium text-[var(--text-muted)]">
-                  Boya 1 · {theme === 'kitty' ? 'Hello Kitty' : 'Kuromi'}
+                  Boya 1 · {theme === 'kitty' ? 'Hello Kitty' : theme === 'kuromi' ? 'Kuromi' : 'Em Mèo Cá 🐟'}
                 </p>
               </div>
             </motion.button>
 
             {/* Right Controls: Theme Switcher + XP */}
             <div className="flex items-center gap-1.5 sm:gap-2.5">
-              {/* Hello Kitty / Kuromi Switcher */}
+              {/* Hello Kitty / Kuromi / Cá Switcher */}
               <div className="inline-flex items-center rounded-full border border-[var(--border-card)] bg-[var(--bg-card)] p-0.5 shadow-2xs">
                 <button
                   type="button"
-                  onClick={() => setTheme('kitty')}
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                  onClick={() => requestTheme('kitty')}
+                  className={`inline-flex items-center gap-1 rounded-full px-2 sm:px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
                     theme === 'kitty'
                       ? 'bg-pink-500 text-white shadow-xs'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
                   }`}
                 >
                   <span>🎀</span>
-                  <span className="hidden xs:inline sm:inline">Kitty</span>
+                  <span className="hidden sm:inline">Kitty</span>
                 </button>
                 <button
                   type="button"
-                  onClick={() => setTheme('kuromi')}
-                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                  onClick={() => requestTheme('kuromi')}
+                  className={`inline-flex items-center gap-1 rounded-full px-2 sm:px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
                     theme === 'kuromi'
                       ? 'bg-fuchsia-600 text-white shadow-xs'
                       : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
                   }`}
                 >
                   <span>😈</span>
-                  <span className="hidden xs:inline sm:inline">Kuromi</span>
+                  <span className="hidden sm:inline">Kuromi</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={() => requestTheme('ca')}
+                  title={caUnlocked ? 'Giao diện Em Mèo Cá' : 'Mở khóa bằng ngày sinh nhật của Cá'}
+                  className={`inline-flex items-center gap-1 rounded-full px-2 sm:px-2.5 py-1 text-[11px] font-bold transition-all cursor-pointer ${
+                    theme === 'ca'
+                      ? 'bg-sky-500 text-white shadow-xs'
+                      : 'text-[var(--text-muted)] hover:text-[var(--text-main)]'
+                  }`}
+                >
+                  <span>🐟</span>
+                  <span className="hidden sm:inline">Cá</span>
+                  {!caUnlocked ? <Lock size={10} strokeWidth={2.2} /> : null}
                 </button>
               </div>
 

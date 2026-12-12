@@ -11,11 +11,13 @@ import {
   CheckCircle2,
   Heart,
   Sparkles,
+  Lock,
 } from 'lucide-react';
 import { TOPICS, VOCABULARY } from '../../data/vocabulary';
 import { getLevelInfo, useLearningStore } from '../../store/useLearningStore';
 import { TONE_STYLES } from '../../utils/toneColors';
 import { ThemeMascot } from '../common/ThemeMascot';
+import { CaSecretGallery } from './CaSecretGallery';
 import type { GameModeId, TopicId } from '../../types/chinese';
 
 interface GameCardConfig {
@@ -96,7 +98,8 @@ export function Dashboard() {
   const setActiveMode = useLearningStore((s) => s.setActiveMode);
   const setSelectedTopic = useLearningStore((s) => s.setSelectedTopic);
   const theme = useLearningStore((s) => s.theme);
-  const setTheme = useLearningStore((s) => s.setTheme);
+  const caUnlocked = useLearningStore((s) => s.caUnlocked);
+  const requestTheme = useLearningStore((s) => s.requestTheme);
   const xp = useLearningStore((s) => s.xp);
   const masteredIds = useLearningStore((s) => s.masteredIds);
   const bestQuizScore = useLearningStore((s) => s.bestQuizScore);
@@ -141,8 +144,18 @@ export function Dashboard() {
               <div>
                 <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-[var(--text-main)] leading-tight">
                   Học Tiếng Trung thật vui cùng{' '}
-                  <span className="bg-gradient-to-r from-pink-500 to-fuchsia-500 bg-clip-text text-transparent">
-                    {theme === 'kitty' ? 'Hello Kitty' : 'Kuromi'}
+                  <span
+                    className={`bg-clip-text text-transparent ${
+                      theme === 'ca'
+                        ? 'bg-gradient-to-r from-sky-500 to-pink-500'
+                        : 'bg-gradient-to-r from-pink-500 to-fuchsia-500'
+                    }`}
+                  >
+                    {theme === 'kitty'
+                      ? 'Hello Kitty'
+                      : theme === 'kuromi'
+                        ? 'Kuromi'
+                        : 'Em Mèo Cá 🐟'}
                   </span>
                 </h1>
                 <p className="mt-1 text-xs sm:text-sm text-[var(--text-muted)]">
@@ -151,25 +164,25 @@ export function Dashboard() {
               </div>
             </div>
 
-            {/* Theme Selector Cards (Hello Kitty vs Kuromi) */}
-            <div className="grid grid-cols-2 gap-2.5 pt-1 max-w-md">
+            {/* Theme Selector Cards (Hello Kitty vs Kuromi vs Em Mèo Cá) */}
+            <div className="grid grid-cols-3 gap-2 pt-1 max-w-lg">
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
-                onClick={() => setTheme('kitty')}
-                className={`flex items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition-all cursor-pointer ${
+                onClick={() => requestTheme('kitty')}
+                className={`flex items-center gap-2 rounded-2xl border-2 p-2 text-left transition-all cursor-pointer ${
                   theme === 'kitty'
                     ? 'border-pink-500 bg-pink-50/90 shadow-sm'
-                    : 'border-[var(--border-card)] bg-[var(--bg-soft)] opacity-80 hover:opacity-100'
+                    : 'border-[var(--border-card)] bg-[var(--bg-soft)] opacity-85 hover:opacity-100'
                 }`}
               >
-                <ThemeMascot theme="kitty" size={34} className="shrink-0" />
+                <ThemeMascot theme="kitty" size={30} className="shrink-0" />
                 <div className="min-w-0">
-                  <p className={`text-xs font-extrabold truncate ${theme === 'kitty' ? 'text-pink-700' : 'text-[var(--text-main)]'}`}>
-                    Hello Kitty
+                  <p className={`text-[11px] sm:text-xs font-extrabold truncate ${theme === 'kitty' ? 'text-pink-700' : 'text-[var(--text-main)]'}`}>
+                    Kitty
                   </p>
-                  <p className={`text-[10px] truncate ${theme === 'kitty' ? 'text-pink-500' : 'text-[var(--text-muted)]'}`}>
-                    Hồng dâu ngọt ngào
+                  <p className={`text-[9px] sm:text-[10px] truncate ${theme === 'kitty' ? 'text-pink-500' : 'text-[var(--text-muted)]'}`}>
+                    Hồng dâu
                   </p>
                 </div>
               </motion.button>
@@ -177,20 +190,56 @@ export function Dashboard() {
               <motion.button
                 type="button"
                 whileTap={{ scale: 0.96 }}
-                onClick={() => setTheme('kuromi')}
-                className={`flex items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition-all cursor-pointer ${
+                onClick={() => requestTheme('kuromi')}
+                className={`flex items-center gap-2 rounded-2xl border-2 p-2 text-left transition-all cursor-pointer ${
                   theme === 'kuromi'
                     ? 'border-fuchsia-400 bg-fuchsia-950/60 shadow-sm'
-                    : 'border-[var(--border-card)] bg-[var(--bg-soft)] opacity-80 hover:opacity-100'
+                    : 'border-[var(--border-card)] bg-[var(--bg-soft)] opacity-85 hover:opacity-100'
                 }`}
               >
-                <ThemeMascot theme="kuromi" size={34} className="shrink-0" />
+                <ThemeMascot theme="kuromi" size={30} className="shrink-0" />
                 <div className="min-w-0">
-                  <p className={`text-xs font-extrabold truncate ${theme === 'kuromi' ? 'text-pink-300' : 'text-[var(--text-main)]'}`}>
+                  <p className={`text-[11px] sm:text-xs font-extrabold truncate ${theme === 'kuromi' ? 'text-pink-300' : 'text-[var(--text-main)]'}`}>
                     Kuromi
                   </p>
-                  <p className={`text-[10px] truncate ${theme === 'kuromi' ? 'text-fuchsia-300' : 'text-[var(--text-muted)]'}`}>
-                    Hồng tím cá tính
+                  <p className={`text-[9px] sm:text-[10px] truncate ${theme === 'kuromi' ? 'text-fuchsia-300' : 'text-[var(--text-muted)]'}`}>
+                    Hồng tím
+                  </p>
+                </div>
+              </motion.button>
+
+              <motion.button
+                type="button"
+                whileTap={{ scale: 0.96 }}
+                onClick={() => requestTheme('ca')}
+                className={`relative flex items-center gap-2 rounded-2xl border-2 p-2 text-left transition-all cursor-pointer ${
+                  theme === 'ca'
+                    ? 'border-sky-400 bg-sky-50 shadow-sm'
+                    : 'border-[var(--border-card)] bg-[var(--bg-soft)] opacity-85 hover:opacity-100'
+                }`}
+              >
+                <div className="relative shrink-0">
+                  <img
+                    src="./ca/ca-1.jpg"
+                    alt="Em Mèo Cá"
+                    className={`h-[30px] w-[30px] rounded-xl object-cover border border-sky-300 ${
+                      !caUnlocked ? 'blur-[2px] brightness-75' : ''
+                    }`}
+                  />
+                  {!caUnlocked ? (
+                    <Lock
+                      size={12}
+                      strokeWidth={2.5}
+                      className="absolute inset-0 m-auto text-white drop-shadow"
+                    />
+                  ) : null}
+                </div>
+                <div className="min-w-0">
+                  <p className={`text-[11px] sm:text-xs font-extrabold truncate ${theme === 'ca' ? 'text-sky-700' : 'text-[var(--text-main)]'}`}>
+                    Mèo Cá
+                  </p>
+                  <p className={`text-[9px] sm:text-[10px] truncate ${theme === 'ca' ? 'text-sky-500' : 'text-[var(--text-muted)]'}`}>
+                    {caUnlocked ? 'Bí mật 🐟' : 'Có mật khẩu'}
                   </p>
                 </div>
               </motion.button>
@@ -277,6 +326,9 @@ export function Dashboard() {
           </div>
         </div>
       </section>
+
+      {/* Exclusive Secret Gallery when Em Mèo Cá theme is active */}
+      {theme === 'ca' ? <CaSecretGallery /> : null}
 
       {/* 6 Game Modes Grid */}
       <section className="space-y-3.5">

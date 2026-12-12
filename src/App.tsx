@@ -1,6 +1,7 @@
 import { useEffect } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Navbar } from './components/layout/Navbar';
+import { CaUnlockModal } from './components/common/CaUnlockModal';
 import { Dashboard } from './components/views/Dashboard';
 import { DictionaryView } from './components/views/DictionaryView';
 import { FlashcardsGame } from './components/games/FlashcardsGame';
@@ -47,6 +48,7 @@ export function App() {
       className="min-h-screen kawaii-bg text-[var(--text-main)] flex flex-col transition-colors duration-300"
     >
       <Navbar />
+      <CaUnlockModal />
       <main className="mx-auto w-full max-w-6xl flex-1 px-3.5 pt-4 pb-24 sm:px-6 sm:pt-7 md:pb-12">
         <AnimatePresence mode="wait">
           <motion.div

@@ -41,6 +41,26 @@
   --grid-line: rgba(232, 121, 249, 0.28);
 }
 
+[data-theme='ca'] {
+  --bg-page: #F2F9FF;
+  --bg-dot: rgba(56, 189, 248, 0.18);
+  --bg-card: #FFFFFF;
+  --bg-soft: #EBF6FF;
+  --bg-soft-hover: #DBEFFE;
+  --border-card: #BAE6FD;
+  --border-strong: #38BDF8;
+  --accent: #0EA5E9;
+  --accent-hover: #0284C7;
+  --accent-soft: #E0F2FE;
+  --accent-text: #0369A1;
+  --accent-secondary: #F472B6;
+  --text-main: #233342;
+  --text-muted: #647B8F;
+  --shadow-kawaii: 0 12px 32px -12px rgba(14, 165, 233, 0.24);
+  --header-bg: rgba(242, 249, 255, 0.9);
+  --grid-line: rgba(14, 165, 233, 0.22);
+}
+
 @layer base {
   html {
     -webkit-tap-highlight-color: transparent;

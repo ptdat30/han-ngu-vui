@@ -8,6 +8,19 @@ interface ThemeBadgeIconProps {
 
 /** Cute original kawaii SVG emblems inspired by Hello Kitty (pink bow) & Kuromi (jester hood + pink heart) */
 export function ThemeMascot({ theme, size = 36, className = '' }: ThemeBadgeIconProps) {
+  if (theme === 'ca') {
+    return (
+      <img
+        src="./ca/ca-1.jpg"
+        alt="Em Mèo Cá"
+        width={size}
+        height={size}
+        style={{ width: size, height: size }}
+        className={`rounded-2xl object-cover border border-sky-300 shadow-2xs ${className}`}
+      />
+    );
+  }
+
   if (theme === 'kuromi') {
     return (
       <svg

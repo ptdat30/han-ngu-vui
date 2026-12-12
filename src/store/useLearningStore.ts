@@ -2,12 +2,14 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { GameModeId, TopicId } from '../types/chinese';
 
-export type ThemeId = 'kitty' | 'kuromi';
+export type ThemeId = 'kitty' | 'kuromi' | 'ca';
 
 interface LearningState {
   activeMode: GameModeId;
   selectedTopic: TopicId | 'all';
   theme: ThemeId;
+  caUnlocked: boolean;
+  showCaUnlockModal: boolean;
   xp: number;
   streak: number;
   bestQuizScore: number;
@@ -18,6 +20,10 @@ interface LearningState {
   setActiveMode: (mode: GameModeId) => void;
   setSelectedTopic: (topic: TopicId | 'all') => void;
   setTheme: (theme: ThemeId) => void;
+  requestTheme: (theme: ThemeId) => void;
+  unlockCa: () => void;
+  lockCa: () => void;
+  closeCaUnlockModal: () => void;
   toggleTheme: () => void;
   addXp: (amount: number) => void;
   toggleMastered: (wordId: string) => void;
@@ -34,6 +40,8 @@ export const useLearningStore = create<LearningState>()(
       activeMode: 'dashboard',
       selectedTopic: 'all',
       theme: 'kitty',
+      caUnlocked: false,
+      showCaUnlockModal: false,
       xp: 0,
       streak: 1,
       bestQuizScore: 0,
@@ -44,6 +52,25 @@ export const useLearningStore = create<LearningState>()(
       setActiveMode: (mode) => set({ activeMode: mode }),
       setSelectedTopic: (topic) => set({ selectedTopic: topic }),
       setTheme: (theme) => set({ theme }),
+      requestTheme: (theme) =>
+        set((state) => {
+          if (theme === 'ca' && !state.caUnlocked) {
+            return { showCaUnlockModal: true };
+          }
+          return { theme };
+        }),
+      unlockCa: () =>
+        set({
+          caUnlocked: true,
+          showCaUnlockModal: false,
+          theme: 'ca',
+        }),
+      lockCa: () =>
+        set((state) => ({
+          caUnlocked: false,
+          theme: state.theme === 'ca' ? 'kitty' : state.theme,
+        })),
+      closeCaUnlockModal: () => set({ showCaUnlockModal: false }),
       toggleTheme: () =>
         set((state) => ({
           theme: state.theme === 'kitty' ? 'kuromi' : 'kitty',
@@ -91,6 +118,18 @@ export const useLearningStore = create<LearningState>()(
     }),
     {
       name: 'han-ngu-vui-boya1-v2',
+      partialize: (state) => ({
+        activeMode: state.activeMode,
+        selectedTopic: state.selectedTopic,
+        theme: state.theme,
+        caUnlocked: state.caUnlocked,
+        xp: state.xp,
+        streak: state.streak,
+        bestQuizScore: state.bestQuizScore,
+        bestMatchTimeSec: state.bestMatchTimeSec,
+        masteredIds: state.masteredIds,
+        colorizeTones: state.colorizeTones,
+      }),
     }
   )
 );
